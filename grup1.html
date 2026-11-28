@@ -415,9 +415,10 @@
   }
   renderVideoQuizzes();
   
-  document.getElementById('submitVideoAnsBtn').onclick = async () => {
+document.getElementById('submitVideoAnsBtn').onclick = async () => {
     let allAnswered = true;
     let totalScore = 0;
+    let wrongQuestions = []; // Menyimpan nomor soal yang salah
 
     videoQuizzes.forEach((q, qIndex) => {
       let checked = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
@@ -438,7 +439,11 @@
       let studentAns = Array.from(checkedNodes).map(n => parseInt(n.value)).sort();
       
       let isCorrect = q.correct.length === studentAns.length && q.correct.every((val, idx) => val === studentAns[idx]);
-      if (isCorrect) totalScore++;
+      if (isCorrect) {
+        totalScore++;
+      } else {
+        wrongQuestions.push(`Question ${qIndex + 1}`);
+      }
 
       await sendGroupDataAsync("Part 1 - Video Quiz", q.id, studentAns.join(","), isCorrect ? "Correct" : "Incorrect");
     }
@@ -447,15 +452,17 @@
     fb.style.display = 'block';
     if (totalScore === videoQuizzes.length) {
       fb.className = 'feedback-box feedback-success';
-      fb.innerHTML = `<strong>Excellent!</strong> You got ${totalScore}/${videoQuizzes.length} correct. Data saved.`;
+      fb.innerHTML = `<strong>Excellent!</strong> You got all ${totalScore}/${videoQuizzes.length} questions correct. Data saved.`;
     } else {
       fb.className = 'feedback-box feedback-error';
-      fb.innerHTML = `<strong>Good effort!</strong> You got ${totalScore}/${videoQuizzes.length} correct. Please review the material if needed.`;
+      fb.innerHTML = `<strong>Good effort!</strong> You got ${totalScore}/${videoQuizzes.length} correct.<br>
+                      <strong>Needs Review:</strong> ${wrongQuestions.join(", ")} (Re-watch the video and try again if you'd like to improve your score).`;
     }
     
     completionStatus.part1 = true;
     updateProgressBar();
-    document.getElementById('submitVideoAnsBtn').innerText = "Answers Submitted";
+    document.getElementById('submitVideoAnsBtn').disabled = false; // Tetap aktif jika siswa ingin memperbaiki jawaban
+    document.getElementById('submitVideoAnsBtn').innerText = "Re-submit Answers";
   };
 
   // ==========================================
@@ -476,8 +483,15 @@
   function submitStoryQuiz() {
     let s1 = Array.from(document.querySelectorAll('#story1-options input:checked')).map(cb => cb.value);
     let s2 = Array.from(document.querySelectorAll('#story2-options input:checked')).map(cb => cb.value);
+
+    if (s1.length === 0 || s2.length === 0) {
+      alert("Please select at least one force for both Story 1 and Story 2.");
+      return;
+    }
     
+    // Logic for Balloon: Upthrust, Gravitational, Drag
     let s1Correct = s1.includes('Upthrust') && s1.includes('Gravitational') && s1.includes('Drag') && s1.length === 3;
+    // Logic for Crate on ramp: Tension, Gravitational, Normal, Frictional
     let s2Correct = s2.includes('Tension') && s2.includes('Normal') && s2.includes('Gravitational') && s2.includes('Frictional') && s2.length === 4;
 
     sendGroupData("Part 2 - Story", "Story_Balloon", s1.join(", "), s1Correct ? "Correct" : "Incorrect");
@@ -485,8 +499,18 @@
 
     let fb = document.getElementById('storyFeedback');
     fb.style.display = 'block';
-    fb.className = 'feedback-box feedback-success';
-    fb.innerHTML = `<strong>Responses Recorded!</strong> Data has been successfully submitted to the system.`;
+
+    if (s1Correct && s2Correct) {
+      fb.className = 'feedback-box feedback-success';
+      fb.innerHTML = `<strong>Great Job!</strong> Both Story 1 and Story 2 are completely correct!`;
+    } else {
+      let wrongStories = [];
+      if (!s1Correct) wrongStories.push("<strong>Story 1</strong> (check the forces acting on a rising balloon in air)");
+      if (!s2Correct) wrongStories.push("<strong>Story 2</strong> (check all forces acting on a crate pulled up a rough ramp)");
+
+      fb.className = 'feedback-box feedback-error';
+      fb.innerHTML = `<strong>Responses Recorded, but Review Needed:</strong><br>- ` + wrongStories.join('<br>- ');
+    }
     
     completionStatus.part2 = true;
     updateProgressBar();
