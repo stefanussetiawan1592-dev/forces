@@ -7,82 +7,119 @@
   <style>
     :root { --primary-color: #1a5f7a; --secondary-color: #007bff; --bg-color: #f4f6f9; --card-bg: #ffffff; --text-color: #333333; }
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; line-height: 1.6; }
-    .container { max-width: 1100px; margin: 20px auto; padding: 0 20px; }
-    
-    /* NAVIGATION */
-    .nav-tabs { display: flex; gap: 10px; background: #e0e0e0; padding: 10px; border-radius: 10px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
-    .tab-btn { flex: 1; padding: 12px 15px; border: none; background: none; font-weight: bold; color: #555; cursor: pointer; border-radius: 6px; transition: all 0.3s ease; }
-    .tab-btn.active { background: var(--primary-color); color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-    
-    /* HELP / INSTRUCTION BUTTON */
-    .help-btn { padding: 10px 16px; border: 2px solid var(--primary-color); background: #ffffff; color: var(--primary-color); font-weight: bold; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+    .container { max-width: 1140px; margin: 20px auto; padding: 0 20px; }
+
+    /* TOP PROGRESS & STATUS BAR */
+    .top-bar { position: sticky; top: 0; background: #fff; padding: 10px 20px; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .top-bar-inner { max-width: 1140px; margin: 0 auto; }
+    .top-meta { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
+    .status-badges { display: flex; align-items: center; gap: 10px; }
+    .net-badge { font-size: 0.8rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+    .net-online { background: #d4edda; color: #155724; }
+    .net-offline { background: #fff3cd; color: #856404; }
+    .progress-track { width: 100%; background-color: #e0e0e0; border-radius: 8px; height: 11px; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; background-color: #28a745; transition: width 0.3s ease; }
+
+    /* NAVIGATION & CONTROLS */
+    .nav-tabs { display: flex; gap: 8px; background: #e0e0e0; padding: 10px; border-radius: 10px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
+    .tab-btn { flex: 1; min-width: 140px; padding: 11px 12px; border: none; background: none; font-weight: bold; color: #555; cursor: pointer; border-radius: 6px; transition: all 0.25s ease; font-size: 0.92rem; }
+    .tab-btn.active { background: var(--primary-color); color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.12); }
+    .tab-btn.locked { opacity: 0.6; cursor: not-allowed; }
+    .tab-btn.completed-tab::after { content: " ✓"; color: #28a745; font-weight: bold; }
+    .tab-btn.active.completed-tab::after { color: #90ee90; }
+
+    .utility-controls { display: flex; gap: 8px; align-items: center; }
+    .lang-switch { display: inline-flex; background: #fff; border: 2px solid var(--primary-color); border-radius: 6px; overflow: hidden; }
+    .lang-btn { border: none; background: none; padding: 7px 11px; font-weight: bold; font-size: 0.85rem; cursor: pointer; color: var(--primary-color); }
+    .lang-btn.active { background: var(--primary-color); color: #fff; }
+
+    .help-btn { padding: 8px 14px; border: 2px solid var(--primary-color); background: #ffffff; color: var(--primary-color); font-weight: bold; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; transition: all 0.2s ease; }
     .help-btn:hover { background: var(--primary-color); color: #ffffff; }
-    .help-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--primary-color); color: #fff; font-size: 0.85em; font-weight: bold; }
+    .help-icon { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; background: var(--primary-color); color: #fff; font-size: 0.8rem; }
     .help-btn:hover .help-icon { background: #ffffff; color: var(--primary-color); }
 
-    /* INSTRUCTION MODAL */
+    /* MODAL */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: #ffffff; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); position: relative; animation: modalFadeIn 0.2s ease; }
-    @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-box { background: #ffffff; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eef7fc; padding-bottom: 12px; margin-bottom: 16px; }
-    .modal-header h2 { margin: 0; font-size: 1.35em; color: var(--primary-color); }
-    .modal-close { background: none; border: none; font-size: 1.6em; line-height: 1; color: #777; cursor: pointer; padding: 0 6px; }
-    .modal-close:hover { color: #dc3545; }
-    .instruction-step { background: #f8f9fa; border-left: 4px solid var(--primary-color); padding: 12px 15px; border-radius: 6px; margin-bottom: 12px; }
-    .instruction-step h4 { margin: 0 0 4px 0; color: var(--primary-color); font-size: 1em; }
-    .instruction-step p { margin: 0; font-size: 0.92em; color: #444; }
-    .instruction-tip { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 10px 14px; border-radius: 6px; font-size: 0.9em; margin-top: 14px; }
+    .modal-header h2 { margin: 0; font-size: 1.3em; color: var(--primary-color); }
+    .modal-close { background: none; border: none; font-size: 1.6em; line-height: 1; color: #777; cursor: pointer; }
+    .instruction-step { background: #f8f9fa; border-left: 4px solid var(--primary-color); padding: 11px 14px; border-radius: 6px; margin-bottom: 11px; }
+    .instruction-step h4 { margin: 0 0 4px 0; color: var(--primary-color); font-size: 0.98em; }
+    .instruction-step p { margin: 0; font-size: 0.9em; color: #444; }
 
-    .section-content { display: none; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    /* SECTIONS & SCAFFOLDING BOXES */
+    .section-content { display: none; background: var(--card-bg); padding: 28px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .section-content.active { display: block; }
     h2 { color: var(--primary-color); margin-top: 0; }
-    
-    /* SECTION 1: VIDEO & QUIZ SIDE-BY-SIDE */
-    .video-quiz-layout { display: flex; gap: 20px; flex-wrap: wrap; }
-    .video-section { flex: 1.2; min-width: 300px; }
-    .quiz-section { flex: 1; min-width: 300px; max-height: 500px; overflow-y: auto; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #dee2e6; }
-    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+
+    .worked-example-box { background: #eef7fc; border: 1px solid #bce1f3; border-left: 5px solid var(--primary-color); border-radius: 8px; padding: 15px 18px; margin-bottom: 22px; }
+    .worked-example-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: bold; color: var(--primary-color); }
+    .worked-example-body { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #9ecae1; font-size: 0.94em; display: none; }
+    .worked-example-body.open { display: block; }
+
+    .explanation-box { background: #f1f8ff; border-left: 4px solid #007bff; padding: 10px 12px; margin-top: 10px; border-radius: 4px; font-size: 0.9em; color: #1c3d5a; display: none; }
+    .explanation-box.visible { display: block; }
+
+    /* SECTION 1: VIDEO & QUIZ */
+    .video-quiz-layout { display: flex; gap: 22px; flex-wrap: wrap; }
+    .video-section { flex: 1.35; min-width: 320px; }
+    .video-section.expanded { flex: 1 1 100%; }
+    .quiz-section { flex: 1; min-width: 310px; max-height: 540px; overflow-y: auto; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #dee2e6; }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: #000; }
     .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .video-toolbar { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .text-summary-panel { display: none; background: #fdfdfd; border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-top: 12px; font-size: 0.92em; }
+    .text-summary-panel.open { display: block; }
+
     .quiz-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 6px; border-left: 4px solid var(--primary-color); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .quiz-card h4 { margin-top: 0; color: #333; font-size: 1em; }
-    .quiz-option { display: block; margin: 8px 0; cursor: pointer; font-size: 0.95em; }
-    
-    /* FLASHCARDS */
-    .flashcards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
-    .card { height: 180px; perspective: 1000px; cursor: pointer; }
+    .quiz-card h4 { margin-top: 0; color: #333; font-size: 0.98em; }
+    .quiz-option { display: block; margin: 7px 0; cursor: pointer; font-size: 0.93em; }
+
+    /* SECTION 2: FLASHCARDS & STORY */
+    .flashcards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 25px; }
+    .card { height: 165px; perspective: 1000px; cursor: pointer; }
     .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
     .card.flipped .card-inner { transform: rotateY(180deg); }
     .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
-    .card-front { background: #eef7fc; color: var(--primary-color); font-weight: bold; font-size: 1.1em;}
-    .card-back { background: var(--primary-color); color: white; transform: rotateY(180deg); }
+    .card-front { background: #eef7fc; color: var(--primary-color); font-weight: bold; font-size: 1.08em; }
+    .card-back { background: var(--primary-color); color: white; transform: rotateY(180deg); font-size: 0.95em; }
     .story-quiz { background: #fdfdfd; border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
 
-    /* SIMULATION */
+    /* SECTION 3: SIMULATION */
     .sim-layout { display: flex; flex-wrap: wrap; gap: 20px; }
     canvas { background: #eef7fc; border: 2px solid #bce1f3; border-radius: 8px; display: block; margin: 0 auto; max-width: 100%; }
-    .sim-controls { flex: 1; min-width: 250px; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+    .sim-controls { flex: 1; min-width: 260px; background: #f8f9fa; padding: 15px; border-radius: 8px; }
     .q-item { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
     textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 0.95em; resize: vertical; }
-    
+
     /* UTILS */
-    .btn { padding: 10px 20px; border: none; border-radius: 6px; background: var(--secondary-color); color: white; font-weight: bold; cursor: pointer; margin-top: 10px; transition: opacity 0.2s; }
+    .btn { padding: 10px 18px; border: none; border-radius: 6px; background: var(--secondary-color); color: white; font-weight: bold; cursor: pointer; margin-top: 8px; transition: opacity 0.2s; font-size: 0.92rem; }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; margin-top: 0; }
+    .btn-outline { background: #fff; color: var(--primary-color); border: 1px solid var(--primary-color); }
     .btn:hover { opacity: 0.9; }
     .btn:disabled { background: #ccc; cursor: not-allowed; }
     .feedback-box { padding: 15px; border-radius: 6px; margin-top: 15px; display: none; }
     .feedback-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
     .feedback-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .next-step-bar { text-align: right; margin-top: 18px; display: none; }
   </style>
 </head>
 <body>
 
-<div class="progress-container" style="position: sticky; top: 0; background: #fff; padding: 10px; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-  <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.9rem; margin-bottom: 5px;">
-    <span>Progress Modul</span>
-    <span id="progressText">0% Completed</span>
-  </div>
-  <div style="width: 100%; background-color: #e0e0e0; border-radius: 8px; height: 12px; overflow: hidden;">
-    <div id="progressBar" style="width: 0%; height: 100%; background-color: #28a745; transition: width 0.3s ease;"></div>
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-meta">
+      <span data-i18n="progressLabel">Module Progress</span>
+      <div class="status-badges">
+        <span id="networkStatusBadge" class="net-badge net-online">🟢 Online • Auto-Saved</span>
+        <span id="progressText">0% Completed</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
   </div>
 </div>
 
@@ -90,136 +127,148 @@
 <div class="modal-overlay" id="instructionModal" onclick="if(event.target === this) toggleInstructions(false)">
   <div class="modal-box" role="dialog" aria-labelledby="modalTitle">
     <div class="modal-header">
-      <h2 id="modalTitle">&#9432; Module Instructions &amp; Guide</h2>
+      <h2 id="modalTitle" data-i18n="modalTitle">&#9432; Module Instructions &amp; Guide</h2>
       <button class="modal-close" onclick="toggleInstructions(false)" aria-label="Close">&times;</button>
     </div>
-    
-    <p style="margin-top:0;">Complete all <strong>4 sections</strong> in order to reach <strong>100% progress</strong> and unlock the final reflection page:</p>
-    
+    <p style="margin-top:0;" data-i18n="modalIntro">Complete all <strong>4 sections</strong> sequentially. Each section unlocks after you complete the comprehension check in the previous step:</p>
     <div class="instruction-step">
-      <h4>1. Video Quiz</h4>
-      <p>Watch the embedded video on the left while answering the 5 questions on the right. Once every question is answered, click <strong>Submit All Answers</strong> to save your progress.</p>
+      <h4 data-i18n="inst1Title">1. Video Quiz</h4>
+      <p data-i18n="inst1Desc">Watch the video (or open the text summary if offline) and answer all 5 questions. Submit your answers to review explanations and unlock Section 2.</p>
     </div>
-    
     <div class="instruction-step">
-      <h4>2. Concept Check</h4>
-      <p>Click each flashcard to flip and review the 6 fundamental forces. Then complete both real-world story scenarios by selecting all acting forces and clicking <strong>Submit Concept Check</strong>.</p>
+      <h4 data-i18n="inst2Title">2. Concept Check</h4>
+      <p data-i18n="inst2Desc">Review the Worked Example, flip the 6 force flashcards, and identify all forces in both real-world stories to unlock Section 3.</p>
     </div>
-    
     <div class="instruction-step">
-      <h4>3. Simulation Lab</h4>
-      <p>Use the sliders to adjust angle (&theta;), mass (m), friction (&mu;), and applied force (F<sub>ext</sub>), then click <strong>START ANIMATION</strong> to observe the motion. Answer all 4 analytical questions and click <strong>Submit Lab Answers</strong>.</p>
+      <h4 data-i18n="inst3Title">3. Simulation Lab</h4>
+      <p data-i18n="inst3Desc">Adjust the sliders from the center starting position, run the animation, and complete the 4 analytical questions with automated feedback.</p>
     </div>
-    
     <div class="instruction-step">
-      <h4>4. FBD Challenge (How to Draw Vectors)</h4>
-      <p>Click and drag outward from the <strong>red center dot</strong> on the object to draw force arrows. Make sure both the <strong>direction</strong> and <strong>arrow length</strong> match the physics equilibrium (e.g., Normal = Weight on a flat surface), then click <strong>Verify Vectors</strong> for all 3 cases.</p>
+      <h4 data-i18n="inst4Title">4. FBD Challenge (4 Cases)</h4>
+      <p data-i18n="inst4Desc">Click and drag outward from the <strong>red center dot</strong> to draw force arrows with accurate direction and relative length across all 4 cases.</p>
     </div>
-
-    <div class="instruction-tip">
-      <strong>Tip:</strong> You can reopen this guide anytime by clicking the <strong>? Instructions</strong> button in the navigation bar.
-    </div>
-
     <div style="text-align: right; margin-top: 16px;">
-      <button class="btn" style="background: var(--primary-color);" onclick="toggleInstructions(false)">Got It, Let's Start!</button>
+      <button class="btn" style="background: var(--primary-color);" onclick="toggleInstructions(false)" data-i18n="modalStartBtn">Got It, Let's Start!</button>
     </div>
   </div>
 </div>
 
 <div class="container">
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab(0)">1. Video Quiz</button>
-    <button class="tab-btn" onclick="switchTab(1)">2. Concept Check</button>
-    <button class="tab-btn" onclick="switchTab(2)">3. Simulation Lab</button>
-    <button class="tab-btn" onclick="switchTab(3)">4. FBD Challenge</button>
-    <button class="help-btn" onclick="toggleInstructions(true)" title="Open Module Instructions">
-      <span class="help-icon">?</span> Instructions
-    </button>
+    <button class="tab-btn active" id="tabBtn-0" onclick="switchTab(0)" data-i18n="tab1">1. Video Quiz</button>
+    <button class="tab-btn locked" id="tabBtn-1" onclick="switchTab(1)" data-i18n="tab2">🔒 2. Concept Check</button>
+    <button class="tab-btn locked" id="tabBtn-2" onclick="switchTab(2)" data-i18n="tab3">🔒 3. Simulation Lab</button>
+    <button class="tab-btn locked" id="tabBtn-3" onclick="switchTab(3)" data-i18n="tab4">🔒 4. FBD Challenge</button>
+
+    <div class="utility-controls">
+      <div class="lang-switch" title="Switch Language / Ganti Bahasa">
+        <button class="lang-btn active" id="lang-en" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" id="lang-id" onclick="setLanguage('id')">ID</button>
+      </div>
+      <button class="help-btn" onclick="toggleInstructions(true)">
+        <span class="help-icon">?</span> <span data-i18n="helpBtn">Instructions</span>
+      </button>
+    </div>
   </div>
 
-<!-- SECTION 1: VIDEO QUIZ -->
+  <!-- SECTION 1: VIDEO QUIZ -->
   <div class="section-content active" id="sec-0">
-    <h2>Section 1: Guided Video Analysis</h2>
-    <p>Watch the video and answer the questions on the right. You can answer them as you watch!</p>
+    <h2 data-i18n="sec1Title">Section 1: Guided Video Analysis</h2>
+    <p data-i18n="sec1Subtitle">Watch the video and answer the questions on the right. You can expand the video or read the offline text summary below.</p>
     
     <div class="video-quiz-layout">
-      <!-- Left: Video -->
-      <div class="video-section">
+      <div class="video-section" id="videoSectionBox">
         <div class="video-container">
           <iframe src="https://www.youtube.com/embed/IBDk8Opqn8E" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
+        <div class="video-toolbar">
+          <button type="button" class="btn btn-sm btn-outline" onclick="toggleVideoSize()" id="expandVideoBtn" data-i18n="expandVideo">⛶ Expand Video Size</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="toggleTextSummary()" data-i18n="toggleSummary">📄 Text Summary (Offline Backup)</button>
+        </div>
+        <div class="text-summary-panel" id="videoTextSummary"></div>
       </div>
       
-      <!-- Right: Scrollable Quiz -->
       <div class="quiz-section" id="quizContainer">
         <div id="videoQuestionsWrapper"></div>
-        <button class="btn" id="submitVideoAnsBtn" style="width: 100%; margin-top: 15px;">Submit All Answers</button>
+        <button class="btn" id="submitVideoAnsBtn" style="width: 100%; margin-top: 12px;" data-i18n="submitVideoBtn">Submit All Answers</button>
         <div id="videoFeedback" class="feedback-box"></div>
+        <div class="next-step-bar" id="nextToSec1">
+          <button class="btn" style="background:#28a745;" onclick="switchTab(1)" data-i18n="nextSec2">Proceed to Section 2 &rarr;</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- SECTION 2: FLASHCARDS -->
+  <!-- SECTION 2: CONCEPT CHECK -->
   <div class="section-content" id="sec-1">
-    <h2>Section 2: The 6 Types of Forces</h2>
-    <p>Click on the cards to reveal the definitions of fundamental forces.</p>
+    <h2 data-i18n="sec2Title">Section 2: The 6 Types of Forces</h2>
+    <p data-i18n="sec2Subtitle">Review the worked example, then click on the cards to reveal definitions of fundamental forces.</p>
+
+    <div class="worked-example-box">
+      <div class="worked-example-header" onclick="toggleAccordion('we-sec2')">
+        <span data-i18n="we2Title">📘 Worked Example: Identifying Forces on an Object (Click to Expand)</span>
+        <span>&#9662;</span>
+      </div>
+      <div class="worked-example-body" id="we-sec2"></div>
+    </div>
+
     <div class="flashcards-grid" id="flashcardsContainer"></div>
     
-    <hr style="margin: 30px 0;">
-    <h3>Force Identification Challenge</h3>
+    <hr style="margin: 25px 0;">
+    <h3 data-i18n="sec2ChallengeTitle">Force Identification Challenge</h3>
     
     <div class="story-quiz">
-      <p><strong>Story 1:</strong> A hot air balloon is rising vertically at a constant speed as the pilot heats the air inside the envelope. Which forces are acting on the balloon as it moves up? (Select all that apply)</p>
-      <div id="story1-options">
-        <label><input type="checkbox" value="Upthrust"> Upthrust</label><br>
-        <label><input type="checkbox" value="Tension"> Tension</label><br>
-        <label><input type="checkbox" value="Gravitational"> Gravitational</label><br>
-        <label><input type="checkbox" value="Normal"> Normal</label><br>
-        <label><input type="checkbox" value="Frictional"> Frictional</label><br>
-        <label><input type="checkbox" value="Drag"> Drag (Air Resistance)</label>
-      </div>
+      <p id="story1Text"></p>
+      <div id="story1-options"></div>
+      <div class="explanation-box" id="story1Exp"></div>
     </div>
 
     <div class="story-quiz">
-      <p><strong>Story 2:</strong> A heavy construction crate is being pulled up a rough, inclined wooden ramp at a constant acceleration by a steel cable. Which forces are acting on the crate as it slides? (Select all that apply)</p>
-      <div id="story2-options">
-        <label><input type="checkbox" value="Upthrust"> Upthrust</label><br>
-        <label><input type="checkbox" value="Tension"> Tension</label><br>
-        <label><input type="checkbox" value="Gravitational"> Gravitational</label><br>
-        <label><input type="checkbox" value="Normal"> Normal</label><br>
-        <label><input type="checkbox" value="Frictional"> Frictional</label><br>
-        <label><input type="checkbox" value="Drag"> Drag (Air Resistance)</label>
-      </div>
+      <p id="story2Text"></p>
+      <div id="story2-options"></div>
+      <div class="explanation-box" id="story2Exp"></div>
     </div>
     
-    <button class="btn" onclick="submitStoryQuiz()">Submit Concept Check</button>
+    <button class="btn" onclick="submitStoryQuiz()" data-i18n="submitConceptBtn">Submit Concept Check</button>
     <div id="storyFeedback" class="feedback-box"></div>
+    <div class="next-step-bar" id="nextToSec2">
+      <button class="btn" style="background:#28a745;" onclick="switchTab(2)" data-i18n="nextSec3">Proceed to Section 3 &rarr;</button>
+    </div>
   </div>
 
-  <!-- SECTION 3: SIMULATION -->
+  <!-- SECTION 3: SIMULATION LAB -->
   <div class="section-content" id="sec-2">
-    <h2>Section 3: Simulation Lab</h2>
-    <p>Adjust the variables on the right to observe how they affect the physical system.</p>
+    <h2 data-i18n="sec3Title">Section 3: Simulation Lab</h2>
+    <p data-i18n="sec3Subtitle">Adjust the variables on the right to observe how they affect the physical system starting from the center of the incline.</p>
+
+    <div class="worked-example-box">
+      <div class="worked-example-header" onclick="toggleAccordion('we-sec3')">
+        <span data-i18n="we3Title">📘 Worked Example: Calculating Acceleration &amp; Friction on an Inclined Plane (Click to Expand)</span>
+        <span>&#9662;</span>
+      </div>
+      <div class="worked-example-body" id="we-sec3"></div>
+    </div>
+
     <div class="sim-layout">
       <div>
         <canvas id="simCanvas" width="500" height="340"></canvas>
       </div>
       <div class="sim-controls">
-        <h4 style="color:var(--primary-color); margin-top:0;">Acceleration (a): <span id="accelDisplay" style="color:#dc3545;">0.00</span> m/s&sup2;</h4>
+        <h4 style="color:var(--primary-color); margin-top:0;"><span data-i18n="accelLabel">Acceleration (a):</span> <span id="accelDisplay" style="color:#dc3545;">0.00</span> m/s&sup2;</h4>
         
-        <label>Inclination (&theta;): <span id="angleVal">30&deg;</span></label>
+        <label><span data-i18n="angleLabel">Inclination (&theta;):</span> <span id="angleVal">30&deg;</span></label>
         <input type="range" id="angleInput" min="0" max="60" value="30" style="width:100%"><br>
 
-        <label>Mass (m): <span id="massVal">5 kg</span></label>
+        <label><span data-i18n="massLabel">Mass (m):</span> <span id="massVal">5 kg</span></label>
         <input type="range" id="massInput" min="1" max="20" value="5" style="width:100%"><br>
 
-        <label>Friction Coeff (&mu;): <span id="muVal">0.2</span></label>
+        <label><span data-i18n="muLabel">Friction Coeff (&mu;):</span> <span id="muVal">0.2</span></label>
         <input type="range" id="muInput" min="0" max="0.8" step="0.05" value="0.2" style="width:100%"><br>
 
-        <label>Applied Force (F<sub>ext</sub>): <span id="forceVal">0 N</span></label>
+        <label><span data-i18n="forceLabel">Applied Force (F<sub>ext</sub>):</span> <span id="forceVal">0 N</span></label>
         <input type="range" id="forceInput" min="-50" max="100" value="0" style="width:100%"><br>
 
-        <label>Force Angle (&phi; from plane): <span id="fAngleVal">0&deg;</span></label>
+        <label><span data-i18n="fAngleLabel">Force Angle (&phi; from plane):</span> <span id="fAngleVal">0&deg;</span></label>
         <input type="range" id="fAngleInput" min="-90" max="90" value="0" style="width:100%"><br><br>
 
         <button class="btn" id="simStartBtn" style="width:100%; background:#28a745;">▶ START ANIMATION</button>
@@ -227,154 +276,1057 @@
       </div>
     </div>
 
-    <hr style="margin: 30px 0;">
-    <h3>Analytical Questions</h3>
+    <hr style="margin: 28px 0;">
+    <h3 data-i18n="sec3AnalyticTitle">Analytical Questions (Advanced)</h3>
     <form id="simQuizForm">
       <div class="q-item">
-        <label>1. Analyze the relationship between the angle of inclination and the acceleration of an object sliding down a rough inclined plane.</label>
-        <textarea id="sq1" rows="4" placeholder="Enter your detailed analysis here..."></textarea>
+        <label id="sq1Label"></label>
+        <textarea id="sq1" rows="3" oninput="saveDraftAnswers()"></textarea>
+        <div class="explanation-box" id="sq1Exp"></div>
       </div>
       <div class="q-item">
-        <label>2. Conduct a simulation inquiry to determine the direction and magnitude of friction under varying factors!</label>
-        <textarea id="sq2" rows="4" placeholder="Describe your findings here..."></textarea>
+        <label id="sq2Label"></label>
+        <textarea id="sq2" rows="3" oninput="saveDraftAnswers()"></textarea>
+        <div class="explanation-box" id="sq2Exp"></div>
       </div>
       <div class="q-item">
-        <label>3. For an applied force vector oriented at an arbitrary angle relative to an inclined plane, determine the theoretical expression for the normal force. How does increasing the force angle affect both the normal force and the acceleration of an object?</label>
-        <textarea id="sq3" rows="4" placeholder="Enter theoretical expressions and your explanation..."></textarea>
+        <label id="sq3Label"></label>
+        <textarea id="sq3" rows="3" oninput="saveDraftAnswers()"></textarea>
+        <div class="explanation-box" id="sq3Exp"></div>
       </div>
       <div class="q-item">
-        <label>4. Given an inclined plane at 20&deg;, applied force angle at 10&deg;, mass = 5 kg, and applied force = 40 N, find the coefficient of friction &mu; such that acceleration a = 2.57 m/s&sup2;!</label>
-        <textarea id="sq4" rows="4" placeholder="Show your calculations here..."></textarea>
+        <label id="sq4Label"></label>
+        <textarea id="sq4" rows="3" oninput="saveDraftAnswers()"></textarea>
+        <div class="explanation-box" id="sq4Exp"></div>
       </div>
-      <button type="button" class="btn" onclick="evaluateSimQuiz()">Submit Lab Answers</button>
+      <button type="button" class="btn" onclick="evaluateSimQuiz()" data-i18n="submitLabBtn">Submit Lab Answers</button>
     </form>
     <div id="simFeedback" class="feedback-box"></div>
+    <div class="next-step-bar" id="nextToSec3">
+      <button class="btn" style="background:#28a745;" onclick="switchTab(3)" data-i18n="nextSec4">Proceed to Section 4 &rarr;</button>
+    </div>
   </div>
 
   <!-- SECTION 4: FBD DRAWING QUIZ -->
   <div class="section-content" id="sec-3">
-    <h2>Section 4: FBD Challenge</h2>
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 id="fbdScenarioTitle">Case 1: Book Resting on a Flat Table</h3>
-      <span style="font-weight:bold; color:var(--primary-color);">Case <span id="fbdCaseNum">1</span>/3</span>
+    <h2 data-i18n="sec4Title">Section 4: FBD Challenge (Advanced)</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h3 id="fbdScenarioTitle" style="margin:0;"></h3>
+      <span style="font-weight:bold; color:var(--primary-color);"><span data-i18n="caseWord">Case</span> <span id="fbdCaseNum">1</span>/4</span>
     </div>
-    <p id="fbdScenarioDesc">Draw a complete FBD labeling all acting forces. Ensure all vector magnitudes correctly reflect equilibrium.</p>
+    <p id="fbdScenarioDesc"></p>
     
     <div style="margin: 15px 0;">
       <canvas id="fbdCanvas" width="600" height="340" style="cursor: crosshair;"></canvas>
     </div>
     <div style="text-align:center;">
-      <button class="btn" id="fbdCheckBtn">Verify Vectors</button>
-      <button class="btn" style="background:#dc3545;" id="fbdClearBtn">Clear Vectors</button>
-      <button class="btn" style="background:#28a745; display:none;" id="fbdNextBtn">Next Case &rarr;</button>
+      <button class="btn" id="fbdCheckBtn" data-i18n="verifyVecBtn">Verify Vectors</button>
+      <button class="btn" style="background:#dc3545;" id="fbdClearBtn" data-i18n="clearVecBtn">Clear Vectors</button>
+      <button class="btn" style="background:#28a745; display:none;" id="fbdNextBtn" data-i18n="nextCaseBtn">Next Case &rarr;</button>
     </div>
     <div id="fbdFeedback" class="feedback-box"></div>
+    <div class="explanation-box" id="fbdCaseExp"></div>
 
     <!-- REFLECTION BUTTON -->
-    <hr style="margin: 40px 0;">
+    <hr style="margin: 35px 0;">
     <div style="text-align: center; padding: 20px; background: #eef7fc; border-radius: 10px;">
-      <h3>End Learning Session</h3>
-      <p>Please ensure you have completed all sections before proceeding.</p>
-      <button class="btn" id="reflectionBtn" style="background: #6f42c1; font-size: 1.1em; padding: 12px 25px;">Proceed to Reflection</button>
+      <h3 data-i18n="endTitle">End Learning Session</h3>
+      <p data-i18n="endDesc">Please ensure you have completed all 4 sections (100% progress) before proceeding.</p>
+      <button class="btn" id="reflectionBtn" style="background: #6f42c1; font-size: 1.05em; padding: 12px 25px;" data-i18n="reflectionBtn">Proceed to Reflection</button>
     </div>
   </div>
 </div>
 
 <script>
+
   // ===================================================
-  // INSTRUCTION MODAL LOGIC
+  // 1. BILINGUAL DICTIONARY (ENGLISH & INDONESIAN)
   // ===================================================
+  let currentLang = localStorage.getItem('module1Lang') || 'en';
+
+  const UI_TEXT = {
+    en: {
+      progressLabel: "Module Progress",
+      modalTitle: "ⓘ Module Instructions & Guide",
+      modalIntro: "Complete all <strong>4 sections</strong> sequentially. Each section unlocks after you complete the comprehension check in the previous step:",
+      inst1Title: "1. Video Quiz",
+      inst1Desc: "Watch the video (or open the text summary if offline) and answer all 5 questions. Submit your answers to review explanations and unlock Section 2.",
+      inst2Title: "2. Concept Check",
+      inst2Desc: "Review the Worked Example, flip the 6 force flashcards, and identify all forces in both real-world stories to unlock Section 3.",
+      inst3Title: "3. Simulation Lab",
+      inst3Desc: "Adjust the sliders from the center starting position, run the animation, and complete the 4 analytical questions with automated feedback.",
+      inst4Title: "4. FBD Challenge (4 Cases)",
+      inst4Desc: "Click and drag outward from the <strong>red center dot</strong> to draw force arrows with accurate direction and relative length across all 4 cases.",
+      modalStartBtn: "Got It, Let's Start!",
+      tab1: "1. Video Quiz",
+      tab2: "2. Concept Check",
+      tab3: "3. Simulation Lab",
+      tab4: "4. FBD Challenge",
+      helpBtn: "Instructions",
+      sec1Title: "Section 1: Guided Video Analysis",
+      sec1Subtitle: "Watch the video and answer the questions on the right. You can expand the video or read the offline text summary below.",
+      expandVideo: "⛶ Expand Video Size",
+      shrinkVideo: "🗗 Restore Video Size",
+      toggleSummary: "📄 Text Summary (Offline Backup)",
+      submitVideoBtn: "Submit All Answers",
+      nextSec2: "Proceed to Section 2 →",
+      sec2Title: "Section 2: The 6 Types of Forces",
+      sec2Subtitle: "Review the worked example, then click on the cards to reveal definitions of fundamental forces.",
+      we2Title: "📘 Worked Example: Identifying Forces on an Object (Click to Expand)",
+      sec2ChallengeTitle: "Force Identification Challenge",
+      submitConceptBtn: "Submit Concept Check",
+      nextSec3: "Proceed to Section 3 →",
+      sec3Title: "Section 3: Simulation Lab",
+      sec3Subtitle: "Adjust the variables on the right to observe how they affect the physical system starting from the center of the incline.",
+      we3Title: "📘 Worked Example: Calculating Acceleration & Friction on an Inclined Plane (Click to Expand)",
+      accelLabel: "Acceleration (a):",
+      angleLabel: "Inclination (θ):",
+      massLabel: "Mass (m):",
+      muLabel: "Friction Coeff (μ):",
+      forceLabel: "Applied Force (F_ext):",
+      fAngleLabel: "Force Angle (φ from plane):",
+      sec3AnalyticTitle: "Analytical Questions (Advanced)",
+      submitLabBtn: "Submit Lab Answers",
+      nextSec4: "Proceed to Section 4 →",
+      sec4Title: "Section 4: FBD Challenge (Advanced)",
+      caseWord: "Case",
+      verifyVecBtn: "Verify Vectors",
+      clearVecBtn: "Clear Vectors",
+      nextCaseBtn: "Next Case →",
+      endTitle: "End Learning Session",
+      endDesc: "Please ensure you have completed all 4 sections (100% progress) before proceeding.",
+      reflectionBtn: "Proceed to Reflection",
+      lockedAlert: "Please complete the previous section's comprehension check first to unlock this tab!",
+      videoSummaryHTML: `
+        <h4 style="margin-top:0; color:#1a5f7a;">Key Concepts Summary (Offline Reference)</h4>
+        <ul>
+          <li><strong>Free Body Diagram (FBD):</strong> A simplified vector diagram isolating a single object and showing all external forces acting on it.</li>
+          <li><strong>Stationary Block on an Incline:</strong> Three forces act in equilibrium: Weight (<em>W</em>) straight down, Normal Force (<em>N</em>) perpendicular (90°) to the slope, and Friction (<em>f</em>) acting up the slope.</li>
+          <li><strong>Component Equations (Static Equilibrium):</strong> Parallel to slope: <em>W sin(θ) = f</em>. Perpendicular to slope: <em>W cos(θ) = N</em>.</li>
+          <li><strong>Floating Object:</strong> Upthrust (buoyancy) acts vertically upward and equals Weight (<em>W</em>) when floating at rest.</li>
+        </ul>`,
+      we2HTML: `
+        <p style="margin-top:0;"><strong>Problem:</strong> A motorboat moves forward at constant velocity across calm water while its engine provides a forward thrust.</p>
+        <p><strong>Step-by-Step Analysis:</strong></p>
+        <ol style="margin-bottom:0;">
+          <li><strong>Vertical Axis (Equilibrium):</strong> Earth pulls the boat downward (<em>Gravitational Force / Weight</em>), balanced by water supporting it upward (<em>Upthrust / Buoyancy</em>).</li>
+          <li><strong>Horizontal Axis (Constant Velocity):</strong> The propeller pushes the boat forward (<em>Thrust</em>), opposed by water and air resistance (<em>Drag Force</em>).</li>
+          <li><strong>Excluded Forces:</strong> There is no solid surface contact (so no <em>Normal</em> or solid <em>Friction</em>) and no rope (no <em>Tension</em>).</li>
+        </ol>`,
+      we3HTML: `
+        <p style="margin-top:0;"><strong>Problem:</strong> A 5 kg block rests on a rough 30° incline (μ = 0.2) with an external pulling force F<sub>ext</sub> = 35 N applied parallel up the slope (φ = 0°). Find the acceleration <em>a</em> (g = 9.8 m/s²).</p>
+        <ol style="margin-bottom:0;">
+          <li><strong>Resolve Weight:</strong> W = 5 × 9.8 = 49 N.<br>
+              Down-slope component: W<sub>x</sub> = W sin(30°) = 49 × 0.5 = <strong>24.5 N</strong>.<br>
+              Perpendicular component: W<sub>y</sub> = W cos(30°) = 49 × 0.866 = <strong>42.44 N</strong>.</li>
+          <li><strong>Normal Force &amp; Max Friction:</strong> Since φ = 0°, N = W<sub>y</sub> = 42.44 N. Max friction f<sub>max</sub> = μN = 0.2 × 42.44 = <strong>8.49 N</strong>.</li>
+          <li><strong>Net Force &amp; Acceleration:</strong> F<sub>pull</sub> = F<sub>ext</sub> - W<sub>x</sub> = 35 - 24.5 = 10.5 N (up-slope). Since 10.5 N &gt; 8.49 N, friction opposes upward motion:<br>
+              F<sub>net</sub> = 10.5 - 8.49 = 2.01 N &rarr; <strong>a = F<sub>net</sub> / m = 2.01 / 5 = 0.40 m/s²</strong>.</li>
+        </ol>`
+    },
+    id: {
+      progressLabel: "Progres Modul",
+      modalTitle: "ⓘ Instruksi & Panduan Modul",
+      modalIntro: "Selesaikan seluruh <strong>4 bagian</strong> secara berurutan. Bagian berikutnya akan terbuka setelah Anda menyelesaikan cek pemahaman pada langkah sebelumnya:",
+      inst1Title: "1. Kuis Video (Video Quiz)",
+      inst1Desc: "Tonton video pembelajaran (atau buka ringkasan teks jika offline) dan jawab 5 pertanyaan. Kirim jawaban untuk melihat pembahasan dan membuka Bagian 2.",
+      inst2Title: "2. Cek Konsep (Concept Check)",
+      inst2Desc: "Pelajari Contoh Soal Terbimbing, balik ke-6 kartu gaya, dan tentukan gaya-gaya yang bekerja pada dua studi kasus untuk membuka Bagian 3.",
+      inst3Title: "3. Lab Simulasi (Simulation Lab)",
+      inst3Desc: "Atur slider dari posisi awal di tengah bidang miring, jalankan animasi, dan jawab 4 pertanyaan analitis dengan umpan balik otomatis.",
+      inst4Title: "4. Tantangan FBD (4 Kasus)",
+      inst4Desc: "Klik dan tarik keluar dari <strong>titik merah di pusat benda</strong> untuk menggambar vektor gaya dengan arah dan panjang proporsional pada ke-4 kasus.",
+      modalStartBtn: "Mengerti, Mulai Belajar!",
+      tab1: "1. Kuis Video",
+      tab2: "2. Cek Konsep",
+      tab3: "3. Lab Simulasi",
+      tab4: "4. Tantangan FBD",
+      helpBtn: "Instruksi",
+      sec1Title: "Bagian 1: Analisis Video Terbimbing",
+      sec1Subtitle: "Tonton video dan jawab pertanyaan di sebelah kanan. Anda dapat memperbesar layar video atau membaca ringkasan teks cadangan di bawah.",
+      expandVideo: "⛶ Perbesar Layar Video",
+      shrinkVideo: "🗗 Kembalikan Ukuran Video",
+      toggleSummary: "📄 Ringkasan Teks (Cadangan Offline)",
+      submitVideoBtn: "Kirim Semua Jawaban",
+      nextSec2: "Lanjut ke Bagian 2 →",
+      sec2Title: "Bagian 2: 6 Jenis Gaya Fundamental",
+      sec2Subtitle: "Pelajari contoh soal terbimbing, lalu klik setiap kartu untuk melihat definisi gaya.",
+      we2Title: "📘 Contoh Soal Terbimbing: Mengidentifikasi Gaya pada Benda (Klik untuk Buka)",
+      sec2ChallengeTitle: "Tantangan Identifikasi Gaya",
+      submitConceptBtn: "Kirim Cek Konsep",
+      nextSec3: "Lanjut ke Bagian 3 →",
+      sec3Title: "Bagian 3: Laboratorium Simulasi",
+      sec3Subtitle: "Ubah variabel di sebelah kanan untuk mengamati pengaruhnya terhadap sistem fisik dari posisi tengah bidang miring.",
+      we3Title: "📘 Contoh Soal Terbimbing: Menghitung Percepatan & Gesekan pada Bidang Miring (Klik untuk Buka)",
+      accelLabel: "Percepatan (a):",
+      angleLabel: "Sudut Kemiringan (θ):",
+      massLabel: "Massa (m):",
+      muLabel: "Koef. Gesek (μ):",
+      forceLabel: "Gaya Luar (F_ext):",
+      fAngleLabel: "Sudut Gaya (φ dari bidang):",
+      sec3AnalyticTitle: "Pertanyaan Analitis (Tingkat Lanjut / Advanced)",
+      submitLabBtn: "Kirim Jawaban Lab",
+      nextSec4: "Lanjut ke Bagian 4 →",
+      sec4Title: "Bagian 4: Tantangan Diagram Benda Bebas (FBD)",
+      caseWord: "Kasus",
+      verifyVecBtn: "Periksa Vektor",
+      clearVecBtn: "Hapus Vektor",
+      nextCaseBtn: "Kasus Berikutnya →",
+      endTitle: "Akhiri Sesi Pembelajaran",
+      endDesc: "Pastikan Anda telah menyelesaikan seluruh 4 bagian (progres 100%) sebelum melanjutkan ke halaman refleksi.",
+      reflectionBtn: "Lanjut ke Refleksi",
+      lockedAlert: "Harap selesaikan cek pemahaman pada bagian sebelumnya terlebih dahulu untuk membuka tab ini!",
+      videoSummaryHTML: `
+        <h4 style="margin-top:0; color:#1a5f7a;">Ringkasan Materi Inti (Referensi Offline)</h4>
+        <ul>
+          <li><strong>Diagram Benda Bebas (FBD):</strong> Diagram vektor sederhana yang mengisolasi satu benda dan menampilkan seluruh gaya eksternal yang bekerja padanya.</li>
+          <li><strong>Balok Diam pada Bidang Miring:</strong> Terdapat tiga gaya dalam kesetimbangan: Gaya Berat (<em>W</em>) vertikal ke bawah, Gaya Normal (<em>N</em>) tegak lurus (90°) terhadap bidang miring, dan Gaya Gesek (<em>f</em>) ke arah atas bidang.</li>
+          <li><strong>Persamaan Komponen (Kesetimbangan Statis):</strong> Sejajar bidang: <em>W sin(θ) = f</em>. Tegak lurus bidang: <em>W cos(θ) = N</em>.</li>
+          <li><strong>Benda Terapung:</strong> Gaya apung (<em>Upthrust</em>) bekerja vertikal ke atas dan besarnya sama dengan Gaya Berat (<em>W</em>) saat benda terapung diam.</li>
+        </ul>`,
+      we2HTML: `
+        <p style="margin-top:0;"><strong>Soal:</strong> Sebuah perahu motor melaju ke depan dengan kecepatan konstan di atas air tenang akibat dorongan mesin.</p>
+        <p><strong>Langkah Analisis:</strong></p>
+        <ol style="margin-bottom:0;">
+          <li><strong>Sumbu Vertikal (Setimbang):</strong> Bumi menarik perahu ke bawah (<em>Gaya Gravitasi / Berat</em>), diimbangi oleh air yang menahan ke atas (<em>Gaya Apung / Upthrust</em>).</li>
+          <li><strong>Sumbu Horizontal (Kecepatan Konstan):</strong> Baling-baling mendorong perahu ke depan (<em>Gaya Dorong</em>), dilawan oleh hambatan air dan udara (<em>Gaya Hambat / Drag</em>).</li>
+          <li><strong>Gaya yang Tidak Ada:</strong> Tidak ada kontak permukaan padat (sehingga tidak ada <em>Gaya Normal</em> maupun <em>Gesekan</em> permukaan padat) dan tidak ada tali (tidak ada <em>Tegangan Tali</em>).</li>
+        </ol>`,
+      we3HTML: `
+        <p style="margin-top:0;"><strong>Soal:</strong> Balok 5 kg berada pada bidang miring kasar bersudut 30° (μ = 0,2) dengan gaya tarik eksternal F<sub>ext</sub> = 35 N sejajar ke atas bidang (φ = 0°). Hitung percepatan <em>a</em> (g = 9,8 m/s²).</p>
+        <ol style="margin-bottom:0;">
+          <li><strong>Uraikan Gaya Berat:</strong> W = 5 × 9,8 = 49 N.<br>
+              Komponen sejajar bidang: W<sub>x</sub> = W sin(30°) = 49 × 0,5 = <strong>24,5 N</strong>.<br>
+              Komponen tegak lurus bidang: W<sub>y</sub> = W cos(30°) = 49 × 0,866 = <strong>42,44 N</strong>.</li>
+          <li><strong>Gaya Normal &amp; Gesekan Maksimum:</strong> Karena φ = 0°, N = W<sub>y</sub> = 42,44 N. Gesekan maksimum f<sub>max</sub> = μN = 0,2 × 42,44 = <strong>8,49 N</strong>.</li>
+          <li><strong>Resultan Gaya &amp; Percepatan:</strong> F<sub>tarik</sub> = F<sub>ext</sub> - W<sub>x</sub> = 35 - 24,5 = 10,5 N (ke atas bidang). Karena 10,5 N &gt; 8,49 N, gesekan melawan gerak ke atas:<br>
+              F<sub>net</sub> = 10,5 - 8,49 = 2,01 N &rarr; <strong>a = F<sub>net</sub> / m = 2,01 / 5 = 0,40 m/s²</strong>.</li>
+        </ol>`
+    }
+  };
+
+  // ===================================================
+  // 2. DATA KONTEN BILINGUAL (QUIZ, FLASHCARDS, LAB, FBD)
+  // ===================================================
+  const videoQuizzes = [
+    {
+      id: "Video_Q1", type: "single", correct: [1],
+      q: { en: "1. What is the primary purpose of constructing a Free Body Diagram (FBD)?", id: "1. Apa tujuan utama membuat Diagram Benda Bebas (FBD)?" },
+      opts: {
+        en: ["Calculate final velocity directly", "Isolate a single object and show all external forces", "Measure mass and volume", "Trace motion trajectory without forces"],
+        id: ["Menghitung kecepatan akhir secara langsung", "Mengisolasi satu benda dan menampilkan seluruh gaya eksternal", "Mengukur massa dan volume benda", "Melacak lintasan gerak tanpa gaya"]
+      },
+      exp: {
+        en: "Explanation: An FBD isolates one body from its surroundings and represents every external force acting on it as a vector arrow.",
+        id: "Pembahasan: FBD mengisolasi satu benda dari lingkungannya dan menggambarkan setiap gaya eksternal yang bekerja padanya sebagai panah vektor."
+      }
+    },
+    {
+      id: "Video_Q2", type: "multiple", correct: [0, 1, 2],
+      q: { en: "2. Select the three distinct forces present in a free body diagram for a block stationary on an inclined plane. (Select 3 choices)", id: "2. Pilih tiga gaya yang bekerja pada diagram benda bebas balok yang diam di atas bidang miring. (Pilih 3 jawaban)" },
+      opts: {
+        en: ["Weight (W) acting vertically downwards", "Normal contact force acting perpendicular to the slope", "Friction acting up the slope", "Thrust force pushing up the slope", "Upthrust from displacement"],
+        id: ["Gaya Berat (W) vertikal lurus ke bawah", "Gaya Normal tegak lurus terhadap permukaan bidang miring", "Gaya Gesek mengarah ke atas bidang miring", "Gaya dorong mesin ke atas bidang", "Gaya apung fluida"]
+      },
+      exp: {
+        en: "Explanation: A stationary block on a dry slope experiences Weight (downward), Normal force (90° to slope), and Static Friction (up the slope preventing sliding).",
+        id: "Pembahasan: Balok diam di bidang miring mengalami Gaya Berat (ke bawah), Gaya Normal (tegak lurus bidang), dan Gaya Gesek statis (ke atas bidang menahan luncuran)."
+      }
+    },
+    {
+      id: "Video_Q3", type: "single", correct: [2],
+      q: { en: "3. What is the angle between the Normal Contact Force and the Frictional Force acting on a block on an inclined slope?", id: "3. Berapa besar sudut antara Gaya Normal dan Gaya Gesek yang bekerja pada balok di bidang miring?" },
+      opts: {
+        en: ["Equal to the slope angle", "45°", "90°", "180°"],
+        id: ["Sama dengan sudut kemiringan bidang", "45°", "90°", "180°"]
+      },
+      exp: {
+        en: "Explanation: Normal force is always perpendicular (90°) to the contact surface, while friction acts parallel along the surface—making them 90° apart.",
+        id: "Pembahasan: Gaya normal selalu tegak lurus (90°) terhadap bidang kontak, sedangkan gaya gesek sejajar permukaan bidang—sehingga keduanya saling tegak lurus (90°)."
+      }
+    },
+    {
+      id: "Video_Q4", type: "single", correct: [1],
+      q: { en: "4. For a boat floating in equilibrium on water, what is the relationship between its weight and the upthrust force?", id: "4. Pada perahu yang terapung setimbang di atas air, bagaimana hubungan antara gaya berat dan gaya apung (upthrust)?" },
+      opts: {
+        en: ["Upthrust is greater than weight to keep it afloat", "Upthrust is equal in magnitude to weight", "Weight is greater than upthrust", "Upthrust is zero because the boat is at rest"],
+        id: ["Gaya apung lebih besar dari berat agar tetap mengapung", "Gaya apung sama besar dengan gaya berat", "Gaya berat lebih besar dari gaya apung", "Gaya apung nol karena perahu diam"]
+      },
+      exp: {
+        en: "Explanation: Because the boat is in vertical equilibrium (zero vertical acceleration), upward Upthrust equals downward Weight.",
+        id: "Pembahasan: Karena perahu berada dalam kesetimbangan vertikal (percepatan vertikal nol), gaya apung ke atas sama besar dengan gaya berat ke bawah."
+      }
+    },
+    {
+      id: "Video_Q5", type: "multiple", correct: [0, 1],
+      q: { en: "5. An object resting on a slope of angle θ is in static equilibrium. Which statements accurately describe the resolved components? (Select ALL that apply)", id: "5. Benda diam di bidang miring bersudut θ dalam kesetimbangan statis. Pernyataan mana yang benar mengenai uraian komponen gayanya? (Pilih semua yang benar)" },
+      opts: {
+        en: ["The component of weight down the slope (W sin θ) equals the frictional force up the slope.", "The component of weight perpendicular to the slope (W cos θ) equals the normal contact force.", "The normal contact force equals the total weight W.", "Frictional force equals total weight W."],
+        id: ["Komponen berat sejajar bidang ke bawah (W sin θ) sama dengan gaya gesek ke atas bidang.", "Komponen berat tegak lurus bidang (W cos θ) sama dengan gaya normal.", "Gaya normal sama besar dengan total berat W.", "Gaya gesek sama besar dengan total berat W."]
+      },
+      exp: {
+        en: "Explanation: Resolving weight along and perpendicular to the incline gives f = W sin(θ) and N = W cos(θ).",
+        id: "Pembahasan: Penguraian vektor berat sejajar dan tegak lurus bidang menghasilkan f = W sin(θ) dan N = W cos(θ)."
+      }
+    }
+  ];
+
+  const forces6 = [
+    { en: { f: "Upthrust (Buoyancy)", b: "Upward fluid force acting on a submerged or floating body." }, id: { f: "Gaya Apung (Upthrust)", b: "Gaya fluida ke arah atas pada benda yang tercelup atau terapung." } },
+    { en: { f: "Tension Force", b: "Pulling force transmitted through a taut string, rope, or cable." }, id: { f: "Gaya Tegangan Tali (Tension)", b: "Gaya tarik yang diteruskan melalui tali, benang, atau kabel yang tegang." } },
+    { en: { f: "Gravitational Force", b: "Weight (W = m·g) pulling vertically straight down toward Earth." }, id: { f: "Gaya Gravitasi (Berat)", b: "Gaya berat (W = m·g) yang menarik vertikal lurus ke bawah menuju pusat Bumi." } },
+    { en: { f: "Normal Force", b: "Support contact force perpendicular (90°) to the contact surface." }, id: { f: "Gaya Normal", b: "Gaya tumpu kontak yang selalu tegak lurus (90°) terhadap permukaan bidang." } },
+    { en: { f: "Frictional Force", b: "Surface contact force opposing relative sliding motion between surfaces." }, id: { f: "Gaya Gesek (Friction)", b: "Gaya kontak permukaan yang melawan arah kecenderungan gerak geser." } },
+    { en: { f: "Drag Force", b: "Air or fluid resistance opposing an object's velocity through a fluid." }, id: { f: "Gaya Hambat (Drag)", b: "Hambatan udara atau fluida yang melawan arah kecepatan benda." } }
+  ];
+
+  const storyContent = {
+    en: {
+      s1: "<strong>Story 1:</strong> A hot air balloon is rising vertically at a constant speed as the pilot heats the air inside the envelope. Which forces are acting on the balloon as it moves up? (Select all that apply)",
+      s1Exp: "<strong>Explanation:</strong> Hot air creates upward <em>Upthrust</em>, Earth exerts downward <em>Gravitational</em> force, and moving upward through air creates downward <em>Drag</em>. There is no rope (Tension) or solid surface (Normal/Friction).",
+      s2: "<strong>Story 2:</strong> A heavy construction crate is being pulled up a rough, inclined wooden ramp at a constant acceleration by a steel cable. Which forces are acting on the crate as it slides? (Select all that apply)",
+      s2Exp: "<strong>Explanation:</strong> The steel cable exerts <em>Tension</em>, Earth exerts <em>Gravitational</em> force, the ramp exerts perpendicular <em>Normal</em> force, and the rough surface creates <em>Frictional</em> force down the ramp.",
+      opts: [
+        { val: "Upthrust", label: "Upthrust" },
+        { val: "Tension", label: "Tension" },
+        { val: "Gravitational", label: "Gravitational" },
+        { val: "Normal", label: "Normal" },
+        { val: "Frictional", label: "Frictional" },
+        { val: "Drag", label: "Drag (Air Resistance)" }
+      ]
+    },
+    id: {
+      s1: "<strong>Cerita 1:</strong> Sebuah balon udara naik secara vertikal dengan kecepatan konstan saat pilot memanaskan udara di dalamnya. Gaya apa saja yang bekerja pada balon saat bergerak naik? (Pilih semua yang sesuai)",
+      s1Exp: "<strong>Pembahasan:</strong> Udara panas menghasilkan <em>Gaya Apung (Upthrust)</em> ke atas, Bumi menarik dengan <em>Gaya Gravitasi</em> ke bawah, dan gerakan menembus udara menimbulkan <em>Gaya Hambat (Drag)</em> ke bawah.",
+      s2: "<strong>Cerita 2:</strong> Sebuah peti konstruksi berat ditarik ke atas bidang miring kayu yang kasar dengan percepatan konstan menggunakan kabel baja. Gaya apa saja yang bekerja pada peti saat meluncur? (Pilih semua yang sesuai)",
+      s2Exp: "<strong>Pembahasan:</strong> Kabel baja memberikan <em>Tegangan Tali (Tension)</em>, Bumi menarik dengan <em>Gaya Gravitasi</em>, papan miring memberikan <em>Gaya Normal</em> tegak lurus bidang, dan permukaan kasar menimbulkan <em>Gaya Gesek</em>.",
+      opts: [
+        { val: "Upthrust", label: "Gaya Apung (Upthrust)" },
+        { val: "Tension", label: "Tegangan Tali (Tension)" },
+        { val: "Gravitational", label: "Gaya Gravitasi (Weight)" },
+        { val: "Normal", label: "Gaya Normal (Normal)" },
+        { val: "Frictional", label: "Gaya Gesek (Frictional)" },
+        { val: "Drag", label: "Gaya Hambat Udara (Drag)" }
+      ]
+    }
+  };
+
+  const simQuestionsData = {
+    en: [
+      { label: "1. Analyze the relationship between the angle of inclination (θ) and the acceleration of an object sliding down a rough inclined plane.", placeholder: "Enter your detailed analysis...", exp: "<strong>Key Insight:</strong> As θ increases, the down-slope gravity component (W sin θ) increases while the Normal force (W cos θ) and friction (μW cos θ) decrease—causing acceleration to increase nonlinearly once sin θ > μ cos θ." },
+      { label: "2. Conduct a simulation inquiry to determine the direction and magnitude of friction under varying factors!", placeholder: "Describe your findings...", exp: "<strong>Key Insight:</strong> Friction always opposes the direction of motion (or impending motion). Static friction matches the net pulling force up to μN; kinetic friction remains constant at f_k = μN." },
+      { label: "3. For an applied force vector oriented at an arbitrary angle φ relative to an inclined plane, determine the theoretical expression for Normal force (N). How does increasing φ affect N and acceleration?", placeholder: "Enter expression and explanation...", exp: "<strong>Key Insight:</strong> N = mg cos(θ) - F_ext sin(φ). Increasing φ (up to 90°) lifts the block slightly, reducing N and friction f, while changing the parallel pulling component F_ext cos(φ)." },
+      { label: "4. Given θ = 20°, force angle φ = 10°, mass m = 5 kg, and applied force F = 40 N, calculate the coefficient of friction μ such that acceleration a = 2.57 m/s²! (Show value)", placeholder: "Show your calculation and final μ value...", exp: "<strong>Solution:</strong> F_x = 40 cos(10°) = 39.39 N; W_x = 49 sin(20°) = 16.76 N; N = 49 cos(20°) - 40 sin(10°) = 46.04 - 6.95 = 39.09 N. Since ma = 5(2.57) = 12.85 N, f = 39.39 - 16.76 - 12.85 = 9.78 N &rarr; <strong>μ = 9.78 / 39.09 ≈ 0.25</strong> (or 0.20–0.25 depending on g = 9.8 vs 10)." }
+    ],
+    id: [
+      { label: "1. Analisis hubungan antara sudut kemiringan bidang (θ) dan percepatan benda yang meluncur turun pada bidang miring kasar.", placeholder: "Tuliskan analisis lengkap Anda...", exp: "<strong>Pembahasan:</strong> Saat θ bertambah, komponen berat sejajar bidang (W sin θ) membesar sedangkan gaya normal (W cos θ) dan gaya gesek (μW cos θ) mengecil—sehingga percepatan meningkat non-linier setelah sin θ > μ cos θ." },
+      { label: "2. Lakukan eksperimen simulasi untuk menentukan arah dan besar gaya gesek pada berbagai variasi faktor!", placeholder: "Jelaskan temuan simulasi Anda...", exp: "<strong>Pembahasan:</strong> Gaya gesek selalu berlawanan dengan arah gerak (atau kecenderungan gerak). Gesekan statis menyesuaikan gaya tarik hingga batas μN; gesekan kinetis bernilai tetap f_k = μN." },
+      { label: "3. Untuk gaya tarik berarah sudut φ terhadap bidang miring, tentukan persamaan teoretis Gaya Normal (N). Bagaimana peningkatan sudut φ memengaruhi N dan percepatan?", placeholder: "Tuliskan persamaan dan penjelasan Anda...", exp: "<strong>Pembahasan:</strong> N = mg cos(θ) - F_ext sin(φ). Memperbesar φ (hingga 90°) sedikit mengangkat balok sehingga mengurangi N dan gaya gesek f, sekaligus mengubah komponen tarik sejajar bidang F_ext cos(φ)." },
+      { label: "4. Diketahui θ = 20°, sudut gaya φ = 10°, massa m = 5 kg, dan gaya tarik F = 40 N, hitung koefisien gesek μ agar percepatan a = 2,57 m/s²!", placeholder: "Tuliskan langkah perhitungan dan nilai akhir μ...", exp: "<strong>Pembahasan:</strong> F_x = 40 cos(10°) = 39,39 N; W_x = 49 sin(20°) = 16,76 N; N = 49 cos(20°) - 40 sin(10°) = 46,04 - 6,95 = 39,09 N. Karena ma = 5(2,57) = 12,85 N, maka f = 39,39 - 16,76 - 12,85 = 9,78 N &rarr; <strong>μ = 9,78 / 39,09 ≈ 0,25</strong> (atau 0,20–0,25 bergantung nilai g)." }
+    ]
+  };
+
+  const fbdCases = [
+    {
+      title: { en: "Case 1: Book Resting on a Flat Table", id: "Kasus 1: Buku Diam di Atas Meja Datar" },
+      desc: { en: "Drag outward from the red dot to draw all acting forces. Ensure vector lengths reflect vertical equilibrium.", id: "Tarik keluar dari titik merah untuk menggambar semua gaya. Pastikan panjang vektor mencerminkan kesetimbangan vertikal." },
+      exp: { en: "Explanation: Weight (W) points straight down and Normal force (N) points straight up with equal length (N = W).", id: "Pembahasan: Gaya Berat (W) lurus ke bawah dan Gaya Normal (N) lurus ke atas dengan panjang yang sama (N = W)." },
+      ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2, val: 'N', ratio: 1.0}]
+    },
+    {
+      title: { en: "Case 2: Box Pushed Right on Rough Floor (Constant Velocity)", id: "Kasus 2: Kotak Didorong ke Kanan di Lantai Kasar (Kecepatan Konstan)" },
+      desc: { en: "Draw all 4 forces acting on the box moving at constant velocity to the right.", id: "Gambar keempat gaya yang bekerja pada kotak yang bergerak ke kanan dengan kecepatan konstan." },
+      exp: { en: "Explanation: N = W vertically, while horizontal Applied Force (F, right) equals Friction (f, left) because acceleration is zero.", id: "Pembahasan: Secara vertikal N = W, sedangkan secara horizontal Gaya Dorong (F, kanan) sama panjang dengan Gaya Gesek (f, kiri) karena percepatan nol." },
+      ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2, val: 'N', ratio: 1.0}, {ang: 0, val: 'F', ratio: null}, {ang: Math.PI, val: 'f', ratio: 'match_F'}]
+    },
+    {
+      title: { en: "Case 3: Block Sliding Down a Rough Incline (30°)", id: "Kasus 3: Balok Meluncur Turun pada Bidang Miring Kasar (30°)" },
+      desc: { en: "Draw all forces acting on the sliding block. Remember Normal force is perpendicular to the 30° slope.", id: "Gambar semua gaya pada balok yang meluncur turun. Ingat Gaya Normal tegak lurus terhadap kemiringan 30°." },
+      exp: { en: "Explanation: Weight (W) points straight down, Normal (N) tilts 30° left of vertical (N = W cos 30°), and Friction (f) points up-right along the slope.", id: "Pembahasan: Berat (W) lurus ke bawah, Normal (N) tegak lurus bidang miring (N = W cos 30°), dan Gesekan (f) mengarah ke atas sejajar bidang." },
+      ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2 - Math.PI/6, val: 'N', ratio: 0.866}, {ang: -Math.PI/6, val: 'f', ratio: null}]
+    },
+    {
+      title: { en: "Case 4 (Advanced): Block Pulled Up a Rough Incline (30°) by Parallel Cable", id: "Kasus 4 (Advanced): Balok Ditarik ke Atas Bidang Miring Kasar (30°) oleh Kabel Sejajar" },
+      desc: { en: "A cable pulls the block UP the 30° rough slope. Draw all 4 vectors (W, N, Tension T up-slope, and Friction f down-slope).", id: "Sebuah kabel menarik balok KE ATAS bidang miring kasar 30°. Gambar keempat vektor (W, N, Tegangan Tali T ke atas bidang, dan Gesekan f ke bawah bidang)." },
+      exp: { en: "Explanation: Because the block moves up the slope, Kinetic Friction (f) reverses direction and points DOWN the slope opposing Tension (T).", id: "Pembahasan: Karena balok bergerak naik ke atas bidang, Gaya Gesek (f) berbalik arah menuju KE BAWAH bidang melawan Tegangan Tali (T)." },
+      ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2 - Math.PI/6, val: 'N', ratio: 0.866}, {ang: -Math.PI/6, val: 'T', ratio: null}, {ang: 5*Math.PI/6, val: 'f', ratio: null}]
+    }
+  ];
+
+  // ===================================================
+  // 3. STATE PERSISTENCE (AUTO-SAVE & OFFLINE QUEUE)
+  // ===================================================
+  const STORAGE_KEY = "physicsModule1_state_v2";
+  const QUEUE_KEY = "physicsModule1_offlineQueue";
+
+  let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    completionStatus: { part1: false, part2: false, part3: false, part4: false },
+    videoAnswers: {},
+    videoSubmitted: false,
+    story1Ans: [],
+    story2Ans: [],
+    storySubmitted: false,
+    simDrafts: { sq1: "", sq2: "", sq3: "", sq4: "" },
+    simSubmitted: false,
+    fbdSolvedCases: [false, false, false, false]
+  };
+
+  let completionStatus = appState.completionStatus;
+
+  function saveAppState() {
+    appState.completionStatus = completionStatus;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    updateProgressBar();
+    updateTabLocks();
+  }
+
+  function updateNetworkIndicator() {
+    const badge = document.getElementById('networkStatusBadge');
+    const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    if (navigator.onLine) {
+      badge.className = "net-badge net-online";
+      badge.innerText = queue.length > 0
+        ? (currentLang === 'id' ? `🟢 Online • Menyinkronkan (${queue.length})...` : `🟢 Online • Syncing (${queue.length})...`)
+        : (currentLang === 'id' ? "🟢 Online • Tersimpan Otomatis" : "🟢 Online • Auto-Saved");
+      flushOfflineQueue();
+    } else {
+      badge.className = "net-badge net-offline";
+      badge.innerText = currentLang === 'id'
+        ? `🟠 Mode Offline • Progres Tersimpan Lokal (${queue.length} antrean)`
+        : `🟠 Offline Mode • Saved Locally (${queue.length} queued)`;
+    }
+  }
+
+  window.addEventListener('online', updateNetworkIndicator);
+  window.addEventListener('offline', updateNetworkIndicator);
+
+  // ===================================================
+  // 4. GOOGLE SHEETS SYNC + OFFLINE QUEUE
+  // ===================================================
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzWB2hwHdaXkVeuxXbsSVXSb0Crn5H9v7NOaXUmYW_xZeN3IVnJGhfAndZHqLjtIBb5g/exec";
+
+  async function sendGroupDataAsync(sectionName, questionId, answer, status) {
+    const studentName = localStorage.getItem("studentName") || "Anonymous";
+    const payload = { sheetTarget: "grup1", studentName, sectionName, questionId, answer, status, timestamp: new Date().toISOString() };
+
+    if (!navigator.onLine) {
+      queueOfflinePayload(payload);
+      return;
+    }
+    try {
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    } catch (err) {
+      queueOfflinePayload(payload);
+    }
+  }
+
+  function queueOfflinePayload(payload) {
+    const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    queue.push(payload);
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    updateNetworkIndicator();
+  }
+
+  async function flushOfflineQueue() {
+    const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    if (queue.length === 0 || !navigator.onLine) return;
+    localStorage.removeItem(QUEUE_KEY);
+    for (const item of queue) {
+      try {
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
+      } catch (e) {
+        queueOfflinePayload(item);
+        break;
+      }
+    }
+    updateNetworkIndicator();
+  }
+
+  // ===================================================
+  // 5. NAVIGATION, GATED PROGRESSION, & UI HELPERS
+  // ===================================================
+  function updateProgressBar() {
+    let completed = 0;
+    if (completionStatus.part1) completed++;
+    if (completionStatus.part2) completed++;
+    if (completionStatus.part3) completed++;
+    if (completionStatus.part4) completed++;
+    const pct = Math.round((completed / 4) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').innerText = pct + '% ' + (currentLang === 'id' ? 'Selesai' : 'Completed');
+  }
+
+  function updateTabLocks() {
+    const locks = [
+      false,
+      !completionStatus.part1,
+      !completionStatus.part2,
+      !completionStatus.part3
+    ];
+    const done = [
+      completionStatus.part1,
+      completionStatus.part2,
+      completionStatus.part3,
+      completionStatus.part4
+    ];
+    const keys = ['tab1', 'tab2', 'tab3', 'tab4'];
+
+    locks.forEach((isLocked, idx) => {
+      const btn = document.getElementById(`tabBtn-${idx}`);
+      btn.classList.toggle('locked', isLocked);
+      btn.classList.toggle('completed-tab', done[idx]);
+      const baseText = UI_TEXT[currentLang][keys[idx]];
+      btn.innerText = isLocked ? `🔒 ${baseText}` : baseText;
+    });
+
+    if (completionStatus.part1) document.getElementById('nextToSec1').style.display = 'block';
+    if (completionStatus.part2) document.getElementById('nextToSec2').style.display = 'block';
+    if (completionStatus.part3) document.getElementById('nextToSec3').style.display = 'block';
+  }
+
+  function switchTab(index) {
+    if (index === 1 && !completionStatus.part1) { alert(UI_TEXT[currentLang].lockedAlert); return; }
+    if (index === 2 && !completionStatus.part2) { alert(UI_TEXT[currentLang].lockedAlert); return; }
+    if (index === 3 && !completionStatus.part3) { alert(UI_TEXT[currentLang].lockedAlert); return; }
+
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
+    document.querySelectorAll('.section-content').forEach((sec, i) => sec.classList.toggle('active', i === index));
+    if (index === 2) {
+      simIsRunning = false;
+      cancelAnimationFrame(animId);
+      document.getElementById('simStartBtn').innerText = "▶ START ANIMATION";
+      drawSim();
+    }
+    if (index === 3) renderFBD();
+  }
+
   function toggleInstructions(show) {
     const modal = document.getElementById('instructionModal');
-    if (show) {
-      modal.classList.add('open');
-    } else {
+    if (show) modal.classList.add('open');
+    else {
       modal.classList.remove('open');
       sessionStorage.setItem('module1InstructionsSeen', 'true');
     }
   }
 
-  // Tutup modal jika menekan tombol Escape
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') toggleInstructions(false);
-  });
+  function toggleAccordion(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
 
-  // Tampilkan otomatis sekali saat sesi pertama kali dibuka
-  window.addEventListener('DOMContentLoaded', () => {
-    if (!sessionStorage.getItem('module1InstructionsSeen')) {
-      toggleInstructions(true);
-    }
-  });
+  function toggleVideoSize() {
+    const box = document.getElementById('videoSectionBox');
+    const btn = document.getElementById('expandVideoBtn');
+    const isExp = box.classList.toggle('expanded');
+    btn.innerText = isExp ? UI_TEXT[currentLang].shrinkVideo : UI_TEXT[currentLang].expandVideo;
+  }
+
+  function toggleTextSummary() {
+    document.getElementById('videoTextSummary').classList.toggle('open');
+  }
 
   // ===================================================
-  // PROGRESS BAR LOGIC BASED ON SECTION COMPLETION
+  // 6. LANGUAGE RENDERER
   // ===================================================
-  function updateProgressBar() {
-    let completedSections = 0;
-    const totalSections = 4;
+  function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('module1Lang', lang);
+    document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+    document.getElementById('lang-id').classList.toggle('active', lang === 'id');
 
-    if (completionStatus.part1) completedSections++;
-    if (completionStatus.part2) completedSections++;
-    if (completionStatus.part3) completedSections++;
-    if (completionStatus.part4) completedSections++;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (UI_TEXT[lang][key]) el.innerHTML = UI_TEXT[lang][key];
+    });
 
-    const percentage = Math.round((completedSections / totalSections) * 100);
-    const progressBar = document.getElementById('progressBar');
-    const progressText = document.getElementById('progressText');
+    document.getElementById('videoTextSummary').innerHTML = UI_TEXT[lang].videoSummaryHTML;
+    document.getElementById('we-sec2').innerHTML = UI_TEXT[lang].we2HTML;
+    document.getElementById('we-sec3').innerHTML = UI_TEXT[lang].we3HTML;
 
-    if (progressBar && progressText) {
-      progressBar.style.width = percentage + '%';
-      progressText.innerText = percentage + '% Completed';
+    renderVideoQuizzes();
+    renderFlashcardsAndStories();
+    renderSimQuestions();
+    loadCase(currentCase, false);
+    updateTabLocks();
+    updateProgressBar();
+    updateNetworkIndicator();
+  }
+
+  // ===================================================
+  // 7. PART 1: VIDEO QUIZ
+  // ===================================================
+  function renderVideoQuizzes() {
+    const wrapper = document.getElementById('videoQuestionsWrapper');
+    wrapper.innerHTML = "";
+    videoQuizzes.forEach((q, qIndex) => {
+      const saved = appState.videoAnswers[qIndex] || [];
+      let html = `<div class="quiz-card"><h4>${q.q[currentLang]}</h4>`;
+      const inputType = q.type === "multiple" ? "checkbox" : "radio";
+      q.opts[currentLang].forEach((opt, oIndex) => {
+        const isChecked = saved.includes(oIndex) ? "checked" : "";
+        html += `<label class="quiz-option"><input type="${inputType}" name="vq_${qIndex}" value="${oIndex}" ${isChecked} onchange="recordVideoSelection(${qIndex})"> ${opt}</label>`;
+      });
+      html += `<div class="explanation-box ${appState.videoSubmitted ? 'visible' : ''}" id="vqExp_${qIndex}">${q.exp[currentLang]}</div></div>`;
+      wrapper.innerHTML += html;
+    });
+  }
+
+  function recordVideoSelection(qIndex) {
+    const nodes = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
+    appState.videoAnswers[qIndex] = Array.from(nodes).map(n => parseInt(n.value)).sort();
+    saveAppState();
+  }
+
+  document.getElementById('submitVideoAnsBtn').onclick = async () => {
+    let allAnswered = true;
+    let totalScore = 0;
+    let wrongQuestions = [];
+
+    videoQuizzes.forEach((q, qIndex) => {
+      const checked = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
+      if (checked.length === 0) allAnswered = false;
+    });
+
+    if (!allAnswered) {
+      alert(currentLang === 'id' ? "Harap jawab semua pertanyaan sebelum mengirim." : "Please answer all questions before submitting.");
+      return;
     }
+
+    const btn = document.getElementById('submitVideoAnsBtn');
+    btn.disabled = true;
+    btn.innerText = currentLang === 'id' ? "Menyimpan..." : "Submitting...";
+
+    for (let qIndex = 0; qIndex < videoQuizzes.length; qIndex++) {
+      const q = videoQuizzes[qIndex];
+      const checkedNodes = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
+      const studentAns = Array.from(checkedNodes).map(n => parseInt(n.value)).sort();
+      appState.videoAnswers[qIndex] = studentAns;
+
+      const isCorrect = q.correct.length === studentAns.length && q.correct.every((val, idx) => val === studentAns[idx]);
+      if (isCorrect) totalScore++;
+      else wrongQuestions.push(currentLang === 'id' ? `Soal ${qIndex + 1}` : `Question ${qIndex + 1}`);
+
+      document.getElementById(`vqExp_${qIndex}`).classList.add('visible');
+      await sendGroupDataAsync("Part 1 - Video Quiz", q.id, studentAns.join(","), isCorrect ? "Correct" : "Incorrect");
+    }
+
+    const fb = document.getElementById('videoFeedback');
+    fb.style.display = 'block';
+    if (totalScore === videoQuizzes.length) {
+      fb.className = 'feedback-box feedback-success';
+      fb.innerHTML = currentLang === 'id'
+        ? `<strong>Luar Biasa!</strong> Skor Anda ${totalScore}/${videoQuizzes.length}. Bagian 2 kini terbuka!`
+        : `<strong>Excellent!</strong> You got ${totalScore}/${videoQuizzes.length} correct. Section 2 is now unlocked!`;
+    } else {
+      fb.className = 'feedback-box feedback-error';
+      fb.innerHTML = currentLang === 'id'
+        ? `<strong>Skor Anda: ${totalScore}/${videoQuizzes.length}.</strong><br><strong>Perlu Ditinjau:</strong> ${wrongQuestions.join(", ")}. Lihat pembahasan di atas atau perbaiki jawaban Anda.`
+        : `<strong>Score: ${totalScore}/${videoQuizzes.length}.</strong><br><strong>Needs Review:</strong> ${wrongQuestions.join(", ")}. Check the explanations above or re-submit.`;
+    }
+
+    appState.videoSubmitted = true;
+    completionStatus.part1 = true;
+    saveAppState();
+
+    btn.disabled = false;
+    btn.innerText = currentLang === 'id' ? "Kirim Ulang Jawaban" : "Re-submit Answers";
+  };
+
+  // ===================================================
+  // 8. PART 2: FLASHCARDS & STORY QUIZ
+  // ===================================================
+  function renderFlashcardsAndStories() {
+    const fcContainer = document.getElementById('flashcardsContainer');
+    fcContainer.innerHTML = "";
+    forces6.forEach(c => {
+      fcContainer.innerHTML += `
+        <div class="card" onclick="this.classList.toggle('flipped')">
+          <div class="card-inner">
+            <div class="card-front">${c[currentLang].f}</div>
+            <div class="card-back">${c[currentLang].b}</div>
+          </div>
+        </div>`;
+    });
+
+    const sc = storyContent[currentLang];
+    document.getElementById('story1Text').innerHTML = sc.s1;
+    document.getElementById('story2Text').innerHTML = sc.s2;
+
+    const s1Opt = document.getElementById('story1-options');
+    const s2Opt = document.getElementById('story2-options');
+    s1Opt.innerHTML = "";
+    s2Opt.innerHTML = "";
+
+    sc.opts.forEach(o => {
+      const c1 = appState.story1Ans.includes(o.val) ? "checked" : "";
+      const c2 = appState.story2Ans.includes(o.val) ? "checked" : "";
+      s1Opt.innerHTML += `<label style="display:block; margin:4px 0;"><input type="checkbox" value="${o.val}" ${c1} onchange="recordStorySelection()"> ${o.label}</label>`;
+      s2Opt.innerHTML += `<label style="display:block; margin:4px 0;"><input type="checkbox" value="${o.val}" ${c2} onchange="recordStorySelection()"> ${o.label}</label>`;
+    });
+
+    const exp1 = document.getElementById('story1Exp');
+    const exp2 = document.getElementById('story2Exp');
+    exp1.innerHTML = sc.s1Exp;
+    exp2.innerHTML = sc.s2Exp;
+    exp1.classList.toggle('visible', appState.storySubmitted);
+    exp2.classList.toggle('visible', appState.storySubmitted);
   }
 
-  const isCompleted = localStorage.getItem('diagnosticCompleted');
-  if (!isCompleted) {
-    alert("Start with diagnostic test! Ask your teacher for more information");
-    window.location.href = "index.html";
+  function recordStorySelection() {
+    appState.story1Ans = Array.from(document.querySelectorAll('#story1-options input:checked')).map(cb => cb.value);
+    appState.story2Ans = Array.from(document.querySelectorAll('#story2-options input:checked')).map(cb => cb.value);
+    saveAppState();
   }
 
-  // ==========================================
-  // GLOBALS & UTILITIES
-  // ==========================================
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzWB2hwHdaXkVeuxXbsSVXSb0Crn5H9v7NOaXUmYW_xZeN3IVnJGhfAndZHqLjtIBb5g/exec";
-  let completionStatus = { part1: false, part2: false, part3: false, part4: false };
+  function submitStoryQuiz() {
+    recordStorySelection();
+    const s1 = appState.story1Ans;
+    const s2 = appState.story2Ans;
 
-  function sendGroupData(sectionName, questionId, answer, status) {
-    const studentName = localStorage.getItem("studentName") || "Anonymous";
-    const payload = { sheetTarget: "grup1", studentName, sectionName, questionId, answer, status };
-    fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(err => console.log(err));
+    if (s1.length === 0 || s2.length === 0) {
+      alert(currentLang === 'id' ? "Pilih minimal satu gaya pada Cerita 1 dan Cerita 2." : "Please select at least one force for both Story 1 and Story 2.");
+      return;
+    }
+
+    const s1Correct = s1.includes('Upthrust') && s1.includes('Gravitational') && s1.includes('Drag') && s1.length === 3;
+    const s2Correct = s2.includes('Tension') && s2.includes('Normal') && s2.includes('Gravitational') && s2.includes('Frictional') && s2.length === 4;
+
+    sendGroupDataAsync("Part 2 - Story", "Story_Balloon", s1.join(", "), s1Correct ? "Correct" : "Incorrect");
+    sendGroupDataAsync("Part 2 - Story", "Story_Crate", s2.join(", "), s2Correct ? "Correct" : "Incorrect");
+
+    document.getElementById('story1Exp').classList.add('visible');
+    document.getElementById('story2Exp').classList.add('visible');
+
+    const fb = document.getElementById('storyFeedback');
+    fb.style.display = 'block';
+
+    if (s1Correct && s2Correct) {
+      fb.className = 'feedback-box feedback-success';
+      fb.innerHTML = currentLang === 'id'
+        ? `<strong>Hebat!</strong> Kedua studi kasus benar. Bagian 3 (Lab Simulasi) kini terbuka!`
+        : `<strong>Great Job!</strong> Both stories are correct. Section 3 (Simulation Lab) is now unlocked!`;
+    } else {
+      let wrong = [];
+      if (!s1Correct) wrong.push(currentLang === 'id' ? "<strong>Cerita 1</strong> (periksa kembali gaya pada balon udara yang naik)" : "<strong>Story 1</strong> (re-check forces on a rising balloon)");
+      if (!s2Correct) wrong.push(currentLang === 'id' ? "<strong>Cerita 2</strong> (periksa kembali gaya pada peti di bidang miring kasar)" : "<strong>Story 2</strong> (re-check forces on a crate pulled up a rough ramp)");
+      fb.className = 'feedback-box feedback-error';
+      fb.innerHTML = (currentLang === 'id' ? `<strong>Tersimpan, namun perlu ditinjau:</strong><br>- ` : `<strong>Recorded, but Review Needed:</strong><br>- `) + wrong.join('<br>- ');
+    }
+
+    appState.storySubmitted = true;
+    completionStatus.part2 = true;
+    saveAppState();
   }
 
-  async function sendGroupDataAsync(sectionName, questionId, answer, status) {
-    const studentName = localStorage.getItem("studentName") || "Anonymous";
-    const payload = { sheetTarget: "grup1", studentName, sectionName, questionId, answer, status };
-    try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch(err) {}
-  }
+  // ===================================================
+  // 9. PART 3: SIMULATION LAB (BOX CENTERED AT 150)
+  // ===================================================
+  const simCanvas = document.getElementById('simCanvas');
+  const simCtx = simCanvas.getContext('2d');
+  let simBoxX = 150, simBoxV = 0, simIsRunning = false, animId;
 
   function drawArrow(ctx, fromX, fromY, toX, toY, color, label) {
-    if(fromX===toX && fromY===toY) return;
-    let head = 10, angle = Math.atan2(toY-fromY, toX-fromX);
+    if (fromX === toX && fromY === toY) return;
+    const head = 10, angle = Math.atan2(toY - fromY, toX - fromX);
     ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(toX, toY);
-    ctx.lineTo(toX-head*Math.cos(angle-Math.PI/6), toY-head*Math.sin(angle-Math.PI/6));
-    ctx.lineTo(toX-head*Math.cos(angle+Math.PI/6), toY-head*Math.sin(angle+Math.PI/6));
+    ctx.lineTo(toX - head * Math.cos(angle - Math.PI / 6), toY - head * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(toX - head * Math.cos(angle + Math.PI / 6), toY - head * Math.sin(angle + Math.PI / 6));
     ctx.fill();
-    ctx.font = "16px Arial"; ctx.fillText(label, toX + 5, toY + 5);
+    ctx.font = "bold 15px Arial"; ctx.fillText(label, toX + 6, toY + 5);
   }
 
-  function switchTab(index) {
-    document.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
-    document.querySelectorAll('.section-content').forEach((sec, i) => sec.classList.toggle('active', i === index));
-    if(index === 2) { 
-      simIsRunning = false; 
-      cancelAnimationFrame(animId);
-      document.getElementById('simStartBtn').innerText = "▶ START ANIMATION";
-      drawSim(); 
+  function drawSim() {
+    simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+    const deg = parseFloat(document.getElementById('angleInput').value);
+    const rad = deg * Math.PI / 180;
+    const m = parseFloat(document.getElementById('massInput').value);
+    const mu = parseFloat(document.getElementById('muInput').value);
+    const Fext = parseFloat(document.getElementById('forceInput').value);
+    const Fdeg = parseFloat(document.getElementById('fAngleInput').value);
+    const Frad = Fdeg * Math.PI / 180;
+
+    document.getElementById('angleVal').innerHTML = deg + '&deg;';
+    document.getElementById('massVal').innerText = m + ' kg';
+    document.getElementById('muVal').innerText = mu;
+    document.getElementById('forceVal').innerText = Fext + ' N';
+    document.getElementById('fAngleVal').innerHTML = Fdeg + '&deg;';
+
+    const g = 9.8, W = m * g;
+    const Wx = W * Math.sin(rad), Wy = W * Math.cos(rad);
+    const Fx = Fext * Math.cos(Frad), Fy = Fext * Math.sin(Frad);
+
+    let N = Wy - Fy;
+    if (N < 0) N = 0;
+
+    const f_max = mu * N;
+    let a = 0, netForce = 0, f_actual = 0;
+
+    if (simIsRunning) {
+      const F_pull = Fx - Wx;
+      if (N <= 0) { a = F_pull / m; }
+      else if (simBoxV > 0.1) { f_actual = -f_max; netForce = F_pull + f_actual; a = netForce / m; }
+      else if (simBoxV < -0.1) { f_actual = f_max; netForce = F_pull + f_actual; a = netForce / m; }
+      else {
+        if (F_pull > f_max) { netForce = F_pull - f_max; f_actual = -f_max; a = netForce / m; }
+        else if (F_pull < -f_max) { netForce = F_pull + f_max; f_actual = f_max; a = netForce / m; }
+        else { netForce = 0; f_actual = -F_pull; a = 0; }
+      }
+
+      simBoxV += a * 0.05; simBoxX += simBoxV * 0.5;
+      if (simBoxX < 0) { simBoxX = 0; simBoxV = 0; }
+      if (simBoxX > 300) { simBoxX = 300; simBoxV = 0; }
     }
-    if(index === 3) renderFBD();
+
+    document.getElementById('accelDisplay').innerText = a.toFixed(2);
+
+    simCtx.fillStyle = '#ccc';
+    simCtx.beginPath(); simCtx.moveTo(50, 280); simCtx.lineTo(400, 280); simCtx.lineTo(400, 280 - 350 * Math.tan(rad)); simCtx.closePath(); simCtx.fill();
+
+    const boxBaseX = 50 + simBoxX * Math.cos(rad);
+    const boxBaseY = 280 - simBoxX * Math.sin(rad);
+
+    simCtx.save();
+    simCtx.translate(boxBaseX, boxBaseY);
+    simCtx.rotate(-rad);
+    simCtx.fillStyle = '#1a5f7a'; simCtx.fillRect(-20, -40, 40, 40);
+    const cx = 0, cy = -20;
+    if (N > 0) drawArrow(simCtx, cx, cy, cx, cy - Math.min(N, 100), '#28a745', 'N');
+    simCtx.restore();
+
+    drawArrow(simCtx, boxBaseX, boxBaseY - 20, boxBaseX, boxBaseY - 20 + Math.min(W, 100), '#dc3545', 'W');
+
+    simCtx.save();
+    simCtx.translate(boxBaseX, boxBaseY);
+    simCtx.rotate(-rad);
+    if (Fext !== 0) {
+      const fEndx = cx + Math.min(Math.abs(Fext), 100) * Math.cos(Frad) * Math.sign(Fext);
+      const fEndy = cy - Math.min(Math.abs(Fext), 100) * Math.sin(Frad) * Math.sign(Fext);
+      drawArrow(simCtx, cx, cy, fEndx, fEndy, '#007bff', 'F');
+    }
+    if (Math.abs(f_actual) > 0.1) {
+      const fdir = f_actual > 0 ? 1 : -1;
+      drawArrow(simCtx, cx, 0, cx + fdir * Math.min(Math.abs(f_actual), 80), 0, '#d39e00', 'f');
+    }
+    simCtx.restore();
+
+    if (simIsRunning) animId = requestAnimationFrame(drawSim);
   }
+
+  ['angleInput', 'massInput', 'muInput', 'forceInput', 'fAngleInput'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { if (!simIsRunning) drawSim(); });
+  });
+
+  document.getElementById('simStartBtn').onclick = () => {
+    if (!simIsRunning) { simIsRunning = true; document.getElementById('simStartBtn').innerText = "⏸ PAUSE ANIMATION"; drawSim(); }
+    else { simIsRunning = false; document.getElementById('simStartBtn').innerText = "▶ START ANIMATION"; cancelAnimationFrame(animId); }
+  };
+
+  document.getElementById('simResetBtn').onclick = () => {
+    simIsRunning = false; cancelAnimationFrame(animId); simBoxX = 150; simBoxV = 0;
+    document.getElementById('simStartBtn').innerText = "▶ START ANIMATION"; drawSim();
+  };
+
+  function renderSimQuestions() {
+    const list = simQuestionsData[currentLang];
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`sq${i}Label`).innerText = list[i - 1].label;
+      const ta = document.getElementById(`sq${i}`);
+      ta.placeholder = list[i - 1].placeholder;
+      ta.value = appState.simDrafts[`sq${i}`] || "";
+      const exp = document.getElementById(`sq${i}Exp`);
+      exp.innerHTML = list[i - 1].exp;
+      exp.classList.toggle('visible', appState.simSubmitted);
+    }
+  }
+
+  function saveDraftAnswers() {
+    for (let i = 1; i <= 4; i++) {
+      appState.simDrafts[`sq${i}`] = document.getElementById(`sq${i}`).value;
+    }
+    saveAppState();
+  }
+
+  async function evaluateSimQuiz() {
+    saveDraftAnswers();
+    const q4Text = document.getElementById('sq4').value;
+    if (!document.getElementById('sq1').value.trim() || !document.getElementById('sq2').value.trim() || !document.getElementById('sq3').value.trim() || !q4Text.trim()) {
+      alert(currentLang === 'id' ? "Harap isi keempat pertanyaan analitis sebelum mengirim." : "Please answer all 4 analytical questions before submitting.");
+      return;
+    }
+
+    const fb = document.getElementById('simFeedback');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box';
+    fb.innerHTML = currentLang === 'id' ? '<em>Menyimpan jawaban...</em>' : '<em>Saving data... Please wait.</em>';
+
+    for (let i = 1; i <= 4; i++) {
+      const ans = document.getElementById(`sq${i}`).value;
+      document.getElementById(`sq${i}Exp`).classList.add('visible');
+      await sendGroupDataAsync("Part 3 - Simulation", `Sim_Analytic_Q${i}`, ans, "Logged");
+    }
+
+    // Cek otomatis nilai numerik Q4 (target mu ~ 0.25 dengan g=9.8 atau 0.20 dengan g=10)
+    const hasValidMu = /0[.,](2[0-6]|19)/.test(q4Text);
+    appState.simSubmitted = true;
+    completionStatus.part3 = true;
+    saveAppState();
+
+    fb.className = 'feedback-box feedback-success';
+    fb.innerHTML = currentLang === 'id'
+      ? `<strong>Jawaban Lab Tersimpan!</strong> ${hasValidMu ? 'Perhitungan μ pada Soal 4 sudah tepat!' : 'Silakan periksa pembahasan Soal 4 di atas untuk membandingkan hasil perhitungan μ Anda.'} Bagian 4 (Tantangan FBD) kini terbuka!`
+      : `<strong>Lab Data Submitted!</strong> ${hasValidMu ? 'Your calculation for μ in Question 4 is spot on!' : 'Please review the Question 4 explanation above to compare your μ value.'} Section 4 (FBD Challenge) is now unlocked!`;
+  }
+
+  // ===================================================
+  // 10. PART 4: FBD CHALLENGE (4 CASES ADVANCED)
+  // ===================================================
+  const fbdCanvas = document.getElementById('fbdCanvas');
+  const fbdCtx = fbdCanvas.getContext('2d');
+  let fbdArrows = [], isDrawingFbd = false, fbdEnd = { x: 0, y: 0 };
+  const fbdCenter = { x: 300, y: 170 };
+  let currentCase = 0;
+
+  function loadCase(idx, resetArrows = true) {
+    currentCase = idx;
+    if (resetArrows) fbdArrows = [];
+    document.getElementById('fbdCaseNum').innerText = idx + 1;
+    document.getElementById('fbdScenarioTitle').innerText = fbdCases[idx].title[currentLang];
+    document.getElementById('fbdScenarioDesc').innerText = fbdCases[idx].desc[currentLang];
+    if (resetArrows) {
+      document.getElementById('fbdFeedback').style.display = 'none';
+      document.getElementById('fbdCaseExp').classList.remove('visible');
+    }
+    document.getElementById('fbdCaseExp').innerHTML = fbdCases[idx].exp[currentLang];
+    document.getElementById('fbdNextBtn').style.display = (idx < fbdCases.length - 1 && appState.fbdSolvedCases[idx]) ? 'inline-block' : 'none';
+    renderFBD();
+  }
+
+  function renderFBD() {
+    fbdCtx.clearRect(0, 0, fbdCanvas.width, fbdCanvas.height);
+
+    if (currentCase >= 2) {
+      fbdCtx.fillStyle = '#e0e0e0'; fbdCtx.save();
+      fbdCtx.translate(fbdCenter.x, fbdCenter.y + 30);
+      fbdCtx.rotate(-Math.PI / 6);
+      fbdCtx.fillRect(-200, 0, 400, 150);
+      fbdCtx.restore();
+    } else {
+      fbdCtx.fillStyle = '#e0e0e0'; fbdCtx.fillRect(150, fbdCenter.y + 30, 300, 50);
+    }
+
+    fbdCtx.save();
+    fbdCtx.translate(fbdCenter.x, fbdCenter.y);
+    if (currentCase >= 2) fbdCtx.rotate(-Math.PI / 6);
+    fbdCtx.fillStyle = '#1a5f7a'; fbdCtx.fillRect(-30, -30, 60, 60);
+    fbdCtx.restore();
+
+    fbdCtx.beginPath(); fbdCtx.arc(fbdCenter.x, fbdCenter.y, 6, 0, Math.PI * 2); fbdCtx.fillStyle = '#ff4d4d'; fbdCtx.fill();
+
+    fbdArrows.forEach(a => drawArrow(fbdCtx, fbdCenter.x, fbdCenter.y, a.x, a.y, '#007bff', ''));
+    if (isDrawingFbd) drawArrow(fbdCtx, fbdCenter.x, fbdCenter.y, fbdEnd.x, fbdEnd.y, '#ffc107', '');
+  }
+
+  fbdCanvas.addEventListener('mousedown', e => {
+    const r = fbdCanvas.getBoundingClientRect();
+    const scaleX = fbdCanvas.width / r.width;
+    const scaleY = fbdCanvas.height / r.height;
+    const mouseX = (e.clientX - r.left) * scaleX;
+    const mouseY = (e.clientY - r.top) * scaleY;
+    if (Math.hypot(mouseX - fbdCenter.x, mouseY - fbdCenter.y) < 45) {
+      isDrawingFbd = true; fbdEnd = { x: mouseX, y: mouseY };
+    }
+  });
+
+  fbdCanvas.addEventListener('mousemove', e => {
+    if (!isDrawingFbd) return;
+    const r = fbdCanvas.getBoundingClientRect();
+    const scaleX = fbdCanvas.width / r.width;
+    const scaleY = fbdCanvas.height / r.height;
+    fbdEnd = { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+    renderFBD();
+  });
+
+  fbdCanvas.addEventListener('mouseup', () => {
+    if (isDrawingFbd) {
+      if (Math.hypot(fbdEnd.x - fbdCenter.x, fbdEnd.y - fbdCenter.y) > 20) {
+        fbdArrows.push({ x: fbdEnd.x, y: fbdEnd.y });
+      }
+      isDrawingFbd = false; renderFBD();
+    }
+  });
+
+  document.getElementById('fbdClearBtn').onclick = () => { fbdArrows = []; renderFBD(); };
+  document.getElementById('fbdNextBtn').onclick = () => loadCase(currentCase + 1);
+
+  document.getElementById('fbdCheckBtn').onclick = () => {
+    const fb = document.getElementById('fbdFeedback');
+    const ideals = fbdCases[currentCase].ideals;
+    let feedbackMsgs = [];
+    let wLength = 0, fLength = 0, matchedVectors = {};
+
+    ideals.forEach(ideal => {
+      for (let i = 0; i < fbdArrows.length; i++) {
+        const uAng = Math.atan2(fbdArrows[i].y - fbdCenter.y, fbdArrows[i].x - fbdCenter.x);
+        const diff = Math.atan2(Math.sin(uAng - ideal.ang), Math.cos(uAng - ideal.ang));
+        if (Math.abs(diff) < 0.3) {
+          const len = Math.hypot(fbdArrows[i].x - fbdCenter.x, fbdArrows[i].y - fbdCenter.y);
+          matchedVectors[ideal.val] = len;
+          if (ideal.val === 'W') wLength = len;
+          if (ideal.val === 'F') fLength = len;
+          break;
+        }
+      }
+      if (!matchedVectors[ideal.val]) {
+        feedbackMsgs.push(currentLang === 'id' ? `Arah vektor ${ideal.val} belum ada atau kurang tepat` : `Missing/wrong direction for ${ideal.val}`);
+      }
+    });
+
+    if (feedbackMsgs.length === 0) {
+      ideals.forEach(ideal => {
+        if (ideal.val === 'N' && wLength > 0) {
+          const userRatio = matchedVectors['N'] / wLength;
+          if (Math.abs(userRatio - ideal.ratio) > 0.16) {
+            if (ideal.ratio === 1) feedbackMsgs.push(currentLang === 'id' ? `Panjang Normal (N) harus sama dengan Berat (W)` : `Normal (N) length must equal Weight (W)`);
+            else feedbackMsgs.push(currentLang === 'id' ? `Panjang Normal (N) harus lebih pendek dari Berat (W) sesuai sudut bidang miring` : `Normal (N) must be shorter than Weight (W) based on incline angle`);
+          }
+        }
+        if (ideal.val === 'f' && ideal.ratio === 'match_F' && fLength > 0) {
+          const fRatio = matchedVectors['f'] / fLength;
+          if (Math.abs(fRatio - 1.0) > 0.16) {
+            feedbackMsgs.push(currentLang === 'id' ? `Panjang Gesekan (f) harus sama dengan Gaya Dorong (F) karena kecepatan konstan` : `Friction (f) length must equal Applied Force (F) for constant velocity`);
+          }
+        }
+      });
+    }
+
+    if (fbdArrows.length > ideals.length) {
+      feedbackMsgs.push(currentLang === 'id' ? "Terlalu banyak vektor digambar. Hapus garis berlebih." : "Too many vectors drawn. Clear and redraw.");
+    }
+
+    fb.style.display = 'block';
+    if (feedbackMsgs.length === 0) {
+      fb.className = 'feedback-box feedback-success';
+      fb.innerHTML = currentLang === 'id'
+        ? '<strong>Sempurna!</strong> Semua vektor gaya memiliki arah dan panjang proporsional yang tepat!'
+        : '<strong>Perfect!</strong> All force vectors have the correct direction AND proportional magnitudes!';
+      document.getElementById('fbdCaseExp').classList.add('visible');
+
+      appState.fbdSolvedCases[currentCase] = true;
+      if (currentCase < fbdCases.length - 1) {
+        document.getElementById('fbdNextBtn').style.display = 'inline-block';
+      }
+      if (appState.fbdSolvedCases.every(Boolean)) {
+        completionStatus.part4 = true;
+      }
+      saveAppState();
+      sendGroupDataAsync("Part 4 - FBD", `Case_${currentCase + 1}`, "Correct Vectors & Length", "100");
+    } else {
+      fb.className = 'feedback-box feedback-error';
+      fb.innerHTML = (currentLang === 'id' ? `<strong>Perlu Perbaikan:</strong><br>- ` : `<strong>Review Needed:</strong><br>- `) + feedbackMsgs.join('<br>- ');
+      sendGroupDataAsync("Part 4 - FBD", `Case_${currentCase + 1}`, "Incorrect Vectors", "0");
+    }
+  };
 
   document.getElementById('reflectionBtn').onclick = () => {
     if (completionStatus.part1 && completionStatus.part2 && completionStatus.part3 && completionStatus.part4) {
@@ -384,388 +1336,29 @@
       if (!completionStatus.part1) missing.push("Part 1 (Video Quiz)");
       if (!completionStatus.part2) missing.push("Part 2 (Concept Check)");
       if (!completionStatus.part3) missing.push("Part 3 (Simulation Lab)");
-      if (!completionStatus.part4) missing.push("Part 4 (FBD Challenge)");
-      alert("Warning: You have not completed the following sections:\n- " + missing.join("\n- ") + "\n\nPlease complete them first.");
+      if (!completionStatus.part4) missing.push("Part 4 (FBD Challenge - all 4 cases)");
+      alert((currentLang === 'id' ? "Peringatan: Anda belum menyelesaikan bagian berikut:\n- " : "Warning: You have not completed the following sections:\n- ") + missing.join("\n- "));
     }
   };
 
-  // ==========================================
-  // PART 1: VIDEO QUIZ
-  // ==========================================
-  const videoQuizzes = [
-    { id: "Video_Q1", type: "single", question: "1. What is the primary purpose of constructing a Free Body Diagram (FBD)?", options: ["Calculate final velocity directly", "Isolate a single object and show all external forces", "Measure mass and volume", "Trace motion trajectory without forces"], correct: [1] },
-    { id: "Video_Q2", type: "multiple", question: "2. Select the three distinct forces present in a free body diagram for a block stationary on an inclined plane. (Select 3 choices)", options: ["Weight (W) acting vertically downwards", "Normal contact force acting perpendicular to the slope", "Friction acting up the slope", "Thrust force pushing up the slope", "Upthrust from displacement"], correct: [0, 1, 2] },
-    { id: "Video_Q3", type: "single", question: "3. What is the angle between the Normal Contact Force and the Frictional Force acting on a block on an inclined slope?", options: ["Equal to the slope angle", "45&deg;", "90&deg;", "180&deg;"], correct: [2] },
-    { id: "Video_Q4", type: "single", question: "4. For a boat floating in equilibrium on water, what is the relationship between its weight and the upthrust force?", options: ["Upthrust is greater than weight to keep it afloat", "Upthrust is equal in magnitude to weight", "Weight is greater than upthrust", "Upthrust is zero because the boat is at rest"], correct: [1] },
-    { id: "Video_Q5", type: "multiple", question: "5. An object resting on a slope of angle &theta; is in static equilibrium (no resultant force). Which of the following statements accurately describe the resolving component equations? (Select ALL that apply)", options: ["The component of weight acting down the slope (W) equals the frictional force acting up the slope.", "The component of weight acting perpendicular to the slope (W) equals the normal contact force.", "The normal contact force equals the total weight W.", "Frictional force equals total weight W."], correct: [0, 1] }
-  ];
-
-  function renderVideoQuizzes() {
-    const wrapper = document.getElementById('videoQuestionsWrapper');
-    wrapper.innerHTML = "";
-    videoQuizzes.forEach((q, qIndex) => {
-      let html = `<div class="quiz-card"><h4>${q.question}</h4>`;
-      let inputType = q.type === "multiple" ? "checkbox" : "radio";
-      q.options.forEach((opt, oIndex) => {
-        html += `<label class="quiz-option"><input type="${inputType}" name="vq_${qIndex}" value="${oIndex}"> ${opt}</label>`;
-      });
-      html += `</div>`;
-      wrapper.innerHTML += html;
-    });
-  }
-  renderVideoQuizzes();
-  
-document.getElementById('submitVideoAnsBtn').onclick = async () => {
-    let allAnswered = true;
-    let totalScore = 0;
-    let wrongQuestions = []; // Menyimpan nomor soal yang salah
-
-    videoQuizzes.forEach((q, qIndex) => {
-      let checked = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
-      if (checked.length === 0) allAnswered = false;
-    });
-
-    if (!allAnswered) {
-      alert("Please answer all questions before submitting.");
-      return;
-    }
-
-    document.getElementById('submitVideoAnsBtn').disabled = true;
-    document.getElementById('submitVideoAnsBtn').innerText = "Submitting...";
-
-    for (let qIndex = 0; qIndex < videoQuizzes.length; qIndex++) {
-      let q = videoQuizzes[qIndex];
-      let checkedNodes = document.querySelectorAll(`input[name="vq_${qIndex}"]:checked`);
-      let studentAns = Array.from(checkedNodes).map(n => parseInt(n.value)).sort();
-      
-      let isCorrect = q.correct.length === studentAns.length && q.correct.every((val, idx) => val === studentAns[idx]);
-      if (isCorrect) {
-        totalScore++;
-      } else {
-        wrongQuestions.push(`Question ${qIndex + 1}`);
-      }
-
-      await sendGroupDataAsync("Part 1 - Video Quiz", q.id, studentAns.join(","), isCorrect ? "Correct" : "Incorrect");
-    }
-
-    let fb = document.getElementById('videoFeedback');
-    fb.style.display = 'block';
-    if (totalScore === videoQuizzes.length) {
-      fb.className = 'feedback-box feedback-success';
-      fb.innerHTML = `<strong>Excellent!</strong> You got all ${totalScore}/${videoQuizzes.length} questions correct. Data saved.`;
-    } else {
-      fb.className = 'feedback-box feedback-error';
-      fb.innerHTML = `<strong>Good effort!</strong> You got ${totalScore}/${videoQuizzes.length} correct.<br>
-                      <strong>Needs Review:</strong> ${wrongQuestions.join(", ")} (Re-watch the video and try again if you'd like to improve your score).`;
-    }
-    
-    completionStatus.part1 = true;
-    updateProgressBar();
-    document.getElementById('submitVideoAnsBtn').disabled = false; // Tetap aktif jika siswa ingin memperbaiki jawaban
-    document.getElementById('submitVideoAnsBtn').innerText = "Re-submit Answers";
-  };
-
-  // ==========================================
-  // PART 2: FLASHCARDS & STORY QUIZ
-  // ==========================================
-  const forces6 = [
-    { f: "Upthrust (Buoyancy)", b: "Upward fluid force acting on a submerged body." },
-    { f: "Tension Force", b: "Pulling force transmitted through a string/rope." },
-    { f: "Gravitational Force", b: "Weight (W = m.g) pulling straight down." },
-    { f: "Normal Force", b: "Support force perpendicular (90&deg;) to contact surface." },
-    { f: "Frictional Force", b: "Surface contact force opposing relative sliding." },
-    { f: "Drag Force", b: "Air/fluid resistance opposing velocity." }
-  ];
-
-  const fcContainer = document.getElementById('flashcardsContainer');
-  forces6.forEach(c => { fcContainer.innerHTML += `<div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front">${c.f}</div><div class="card-back">${c.b}</div></div></div>`; });
-
-  function submitStoryQuiz() {
-    let s1 = Array.from(document.querySelectorAll('#story1-options input:checked')).map(cb => cb.value);
-    let s2 = Array.from(document.querySelectorAll('#story2-options input:checked')).map(cb => cb.value);
-
-    if (s1.length === 0 || s2.length === 0) {
-      alert("Please select at least one force for both Story 1 and Story 2.");
-      return;
-    }
-    
-    // Logic for Balloon: Upthrust, Gravitational, Drag
-    let s1Correct = s1.includes('Upthrust') && s1.includes('Gravitational') && s1.includes('Drag') && s1.length === 3;
-    // Logic for Crate on ramp: Tension, Gravitational, Normal, Frictional
-    let s2Correct = s2.includes('Tension') && s2.includes('Normal') && s2.includes('Gravitational') && s2.includes('Frictional') && s2.length === 4;
-
-    sendGroupData("Part 2 - Story", "Story_Balloon", s1.join(", "), s1Correct ? "Correct" : "Incorrect");
-    sendGroupData("Part 2 - Story", "Story_Crate", s2.join(", "), s2Correct ? "Correct" : "Incorrect");
-
-    let fb = document.getElementById('storyFeedback');
-    fb.style.display = 'block';
-
-    if (s1Correct && s2Correct) {
-      fb.className = 'feedback-box feedback-success';
-      fb.innerHTML = `<strong>Great Job!</strong> Both Story 1 and Story 2 are completely correct!`;
-    } else {
-      let wrongStories = [];
-      if (!s1Correct) wrongStories.push("<strong>Story 1</strong> (check the forces acting on a rising balloon in air)");
-      if (!s2Correct) wrongStories.push("<strong>Story 2</strong> (check all forces acting on a crate pulled up a rough ramp)");
-
-      fb.className = 'feedback-box feedback-error';
-      fb.innerHTML = `<strong>Responses Recorded, but Review Needed:</strong><br>- ` + wrongStories.join('<br>- ');
-    }
-    
-    completionStatus.part2 = true;
-    updateProgressBar();
+  // ===================================================
+  // 11. INITIALIZATION
+  // ===================================================
+  const isCompleted = localStorage.getItem('diagnosticCompleted');
+  if (!isCompleted) {
+    alert("Start with diagnostic test! Ask your teacher for more information");
+    window.location.href = "index.html";
   }
 
-  // ==========================================
-  // PART 3: SIMULATION LAB
-  // ==========================================
-  const simCanvas = document.getElementById('simCanvas');
-  const simCtx = simCanvas.getContext('2d');
-  
-  let simBoxX = 50, simBoxV = 0, simIsRunning = false, animId;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleInstructions(false); });
 
-  function drawSim() {
-    simCtx.clearRect(0,0,simCanvas.width, simCanvas.height);
-    let deg = parseFloat(document.getElementById('angleInput').value);
-    let rad = deg * Math.PI / 180;
-    let m = parseFloat(document.getElementById('massInput').value);
-    let mu = parseFloat(document.getElementById('muInput').value);
-    let Fext = parseFloat(document.getElementById('forceInput').value);
-    let Fdeg = parseFloat(document.getElementById('fAngleInput').value);
-    let Frad = Fdeg * Math.PI / 180;
-
-    document.getElementById('angleVal').innerHTML = deg + '&deg;';
-    document.getElementById('massVal').innerText = m + ' kg';
-    document.getElementById('muVal').innerText = mu;
-    document.getElementById('forceVal').innerText = Fext + ' N';
-    document.getElementById('fAngleVal').innerHTML = Fdeg + '&deg;';
-
-    let g = 9.8, W = m * g;
-    let Wx = W * Math.sin(rad), Wy = W * Math.cos(rad);
-    let Fx = Fext * Math.cos(Frad), Fy = Fext * Math.sin(Frad);
-    
-    let N = Wy - Fy; 
-    if (N < 0) N = 0; 
-
-    let f_max = mu * N;
-    let a = 0, netForce = 0, f_actual = 0;
-
-    if (simIsRunning) {
-      let F_pull = Fx - Wx; 
-      if (N <= 0) { a = F_pull / m; } 
-      else if (simBoxV > 0.1) { f_actual = -f_max; netForce = F_pull + f_actual; a = netForce / m; } 
-      else if (simBoxV < -0.1) { f_actual = f_max; netForce = F_pull + f_actual; a = netForce / m; } 
-      else { 
-        if (F_pull > f_max) { netForce = F_pull - f_max; f_actual = -f_max; a = netForce/m; }
-        else if (F_pull < -f_max) { netForce = F_pull + f_max; f_actual = f_max; a = netForce/m; }
-        else { netForce = 0; f_actual = -F_pull; a = 0; }
-      }
-      
-      simBoxV += a * 0.05; simBoxX += simBoxV * 0.5; 
-      if(simBoxX < 0) { simBoxX = 0; simBoxV = 0; }
-      if(simBoxX > 300) { simBoxX = 300; simBoxV = 0; }
-    }
-
-    document.getElementById('accelDisplay').innerText = a.toFixed(2);
-
-    simCtx.fillStyle = '#ccc';
-    simCtx.beginPath(); simCtx.moveTo(50, 280); simCtx.lineTo(400, 280); simCtx.lineTo(400, 280 - 350 * Math.tan(rad)); simCtx.closePath(); simCtx.fill();
-
-    let boxBaseX = 50 + simBoxX * Math.cos(rad);
-    let boxBaseY = 280 - simBoxX * Math.sin(rad);
-
-    simCtx.save();
-    simCtx.translate(boxBaseX, boxBaseY);
-    simCtx.rotate(-rad);
-    
-    simCtx.fillStyle = '#1a5f7a'; simCtx.fillRect(-20, -40, 40, 40);
-    let cx = 0, cy = -20; 
-    
-    if(N > 0) drawArrow(simCtx, cx, cy, cx, cy - Math.min(N, 100), '#28a745', 'N');
-    simCtx.restore(); 
-    
-    drawArrow(simCtx, boxBaseX, boxBaseY - 20, boxBaseX, boxBaseY - 20 + Math.min(W, 100), '#dc3545', 'W');
-    
-    simCtx.save();
-    simCtx.translate(boxBaseX, boxBaseY);
-    simCtx.rotate(-rad);
-
-    if(Fext !== 0) {
-      let fEndx = cx + Math.min(Math.abs(Fext), 100) * Math.cos(Frad) * Math.sign(Fext);
-      let fEndy = cy - Math.min(Math.abs(Fext), 100) * Math.sin(Frad) * Math.sign(Fext);
-      drawArrow(simCtx, cx, cy, fEndx, fEndy, '#007bff', 'F');
-    }
-    
-    if(Math.abs(f_actual) > 0.1) {
-      let fdir = f_actual > 0 ? 1 : -1; 
-      drawArrow(simCtx, cx, 0, cx + fdir * Math.min(Math.abs(f_actual), 80), 0, '#ffc107', 'f');
-    }
-    simCtx.restore();
-
-    if(simIsRunning) animId = requestAnimationFrame(drawSim);
-  }
-
-  ['angleInput','massInput','muInput','forceInput', 'fAngleInput'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => { if(!simIsRunning) drawSim(); });
-  });
-
-  document.getElementById('simStartBtn').onclick = () => { 
-    if(!simIsRunning) { simIsRunning = true; document.getElementById('simStartBtn').innerText = "⏸ PAUSE ANIMATION"; drawSim(); }
-    else { simIsRunning = false; document.getElementById('simStartBtn').innerText = "▶ START ANIMATION"; cancelAnimationFrame(animId); }
-  };
-  document.getElementById('simResetBtn').onclick = () => { simIsRunning = false; cancelAnimationFrame(animId); simBoxX = 50; simBoxV = 0; document.getElementById('simStartBtn').innerText = "▶ START ANIMATION"; drawSim(); };
-
-  async function evaluateSimQuiz() {
-    document.getElementById('simFeedback').style.display = 'block';
-    document.getElementById('simFeedback').className = 'feedback-box';
-    document.getElementById('simFeedback').innerHTML = '<em>Saving data... Please wait.</em>';
-    
-    for(let i=1; i<=4; i++) {
-      let ans = document.getElementById(`sq${i}`).value;
-      await sendGroupDataAsync("Part 3 - Simulation", `Sim_Analytic_Q${i}`, ans, "Logged");
-    }
-    
-    completionStatus.part3 = true; 
-    updateProgressBar();
-    document.getElementById('simFeedback').className = 'feedback-box feedback-success';
-    document.getElementById('simFeedback').innerHTML = '<strong>Lab Data Submitted!</strong> All analytical responses have been successfully recorded.';
-  }
-
-  // ==========================================
-  // PART 4: FBD CHALLENGE & AI EVALUATOR
-  // ==========================================
-  const fbdCanvas = document.getElementById('fbdCanvas');
-  const fbdCtx = fbdCanvas.getContext('2d');
-  let fbdArrows = [], isDrawingFbd = false, fbdEnd = {x:0, y:0};
-  const fbdCenter = {x:300, y:170};
-  let currentCase = 0;
-
-  const fbdCases = [
-    { title: "Case 1: Book Resting on a Flat Table", desc: "Draw a complete FBD labeling all acting forces. Ensure all vector magnitudes correctly reflect equilibrium.", ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2, val: 'N', ratio: 1.0}] },
-    { title: "Case 2: Box Pushed Right on Rough Floor (Constant Velocity)", desc: "Draw a complete FBD including all acting forces.", ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2, val: 'N', ratio: 1.0}, {ang: 0, val: 'F', ratio: null}, {ang: Math.PI, val: 'f', ratio: 'match_F'}] },
-    { title: "Case 3: Block Sliding Down a Rough Incline (30°)", desc: "Draw a complete FBD including all acting forces.", ideals: [{ang: Math.PI/2, val: 'W', ratio: 1.0}, {ang: -Math.PI/2 - Math.PI/6, val: 'N', ratio: 0.866}, {ang: -Math.PI/6, val: 'f', ratio: null}] }
-  ];
-
-  function loadCase(idx) {
-    currentCase = idx; fbdArrows = [];
-    document.getElementById('fbdCaseNum').innerText = idx + 1;
-    document.getElementById('fbdScenarioTitle').innerText = fbdCases[idx].title;
-    document.getElementById('fbdScenarioDesc').innerText = fbdCases[idx].desc;
-    document.getElementById('fbdFeedback').style.display = 'none';
-    document.getElementById('fbdNextBtn').style.display = idx < 2 ? 'inline-block' : 'none';
-    renderFBD();
-  }
-
-  function renderFBD() {
-    fbdCtx.clearRect(0,0,fbdCanvas.width, fbdCanvas.height);
-    
-    if(currentCase === 2) { 
-      fbdCtx.fillStyle = '#e0e0e0'; fbdCtx.save();
-      fbdCtx.translate(fbdCenter.x, fbdCenter.y + 30);
-      fbdCtx.rotate(-Math.PI/6);
-      fbdCtx.fillRect(-200, 0, 400, 150); 
-      fbdCtx.restore();
-    } else { 
-      fbdCtx.fillStyle = '#e0e0e0'; fbdCtx.fillRect(150, fbdCenter.y + 30, 300, 50);
-    }
-    
-    fbdCtx.save();
-    fbdCtx.translate(fbdCenter.x, fbdCenter.y);
-    if(currentCase === 2) fbdCtx.rotate(-Math.PI/6);
-    fbdCtx.fillStyle = '#1a5f7a'; fbdCtx.fillRect(-30, -30, 60, 60); 
-    fbdCtx.restore();
-
-    fbdCtx.beginPath(); fbdCtx.arc(fbdCenter.x, fbdCenter.y, 5, 0, Math.PI*2); fbdCtx.fillStyle = '#ff4d4d'; fbdCtx.fill();
-    
-    fbdArrows.forEach(a => drawArrow(fbdCtx, fbdCenter.x, fbdCenter.y, a.x, a.y, '#007bff', ''));
-    if(isDrawingFbd) drawArrow(fbdCtx, fbdCenter.x, fbdCenter.y, fbdEnd.x, fbdEnd.y, '#ffc107', '');
-  }
-
-  fbdCanvas.addEventListener('mousedown', e => {
-    let r = fbdCanvas.getBoundingClientRect();
-    let mouseX = e.clientX - r.left; let mouseY = e.clientY - r.top;
-    if(Math.hypot(mouseX - fbdCenter.x, mouseY - fbdCenter.y) < 40) {
-      isDrawingFbd = true; fbdEnd = {x: mouseX, y: mouseY};
+  window.addEventListener('DOMContentLoaded', () => {
+    setLanguage(currentLang);
+    drawSim();
+    if (!sessionStorage.getItem('module1InstructionsSeen')) {
+      toggleInstructions(true);
     }
   });
-  
-  fbdCanvas.addEventListener('mousemove', e => {
-    if(!isDrawingFbd) return;
-    let r = fbdCanvas.getBoundingClientRect();
-    fbdEnd = {x: e.clientX - r.left, y: e.clientY - r.top}; 
-    renderFBD();
-  });
-  
-  fbdCanvas.addEventListener('mouseup', () => {
-    if(isDrawingFbd) {
-      if(Math.hypot(fbdEnd.x - fbdCenter.x, fbdEnd.y - fbdCenter.y) > 20) {
-        fbdArrows.push({x: fbdEnd.x, y: fbdEnd.y});
-      }
-      isDrawingFbd = false; renderFBD();
-    }
-  });
-
-  document.getElementById('fbdClearBtn').onclick = () => { fbdArrows = []; renderFBD(); };
-  document.getElementById('fbdNextBtn').onclick = () => loadCase(currentCase + 1);
-  
-  document.getElementById('fbdCheckBtn').onclick = () => {
-    const fb = document.getElementById('fbdFeedback');
-    let ideals = fbdCases[currentCase].ideals;
-    let feedbackMsgs = [];
-    let wLength = 0, fLength = 0, matchedVectors = {}; 
-
-    ideals.forEach(ideal => {
-      for(let i=0; i<fbdArrows.length; i++) {
-        let uAng = Math.atan2(fbdArrows[i].y - fbdCenter.y, fbdArrows[i].x - fbdCenter.x);
-        let diff = Math.atan2(Math.sin(uAng - ideal.ang), Math.cos(uAng - ideal.ang));
-        
-        if (Math.abs(diff) < 0.3) { 
-          let len = Math.hypot(fbdArrows[i].x - fbdCenter.x, fbdArrows[i].y - fbdCenter.y);
-          matchedVectors[ideal.val] = len;
-          if (ideal.val === 'W') wLength = len;
-          if (ideal.val === 'F') fLength = len;
-          break; 
-        }
-      }
-      if(!matchedVectors[ideal.val]) feedbackMsgs.push(`Missing/wrong direction for ${ideal.val}`);
-    });
-
-    if (feedbackMsgs.length === 0) {
-      ideals.forEach(ideal => {
-        if (ideal.val === 'N' && wLength > 0) {
-          let userRatio = matchedVectors['N'] / wLength;
-          if (Math.abs(userRatio - ideal.ratio) > 0.15) {
-             if (ideal.ratio === 1) feedbackMsgs.push(`Normal (N) length must equal Weight (W)`);
-             else feedbackMsgs.push(`Normal (N) must be shorter than Weight (W) based on incline angle`);
-          }
-        }
-        if (ideal.val === 'f' && ideal.ratio === 'match_F' && fLength > 0) {
-           let fRatio = matchedVectors['f'] / fLength;
-           if (Math.abs(fRatio - 1.0) > 0.15) feedbackMsgs.push(`Friction (f) length must equal Applied Force (F) for constant velocity`);
-        }
-      });
-    }
-
-    if (fbdArrows.length > ideals.length) feedbackMsgs.push("Too many vectors drawn. Erase extra lines.");
-
-    fb.style.display = 'block';
-    if (feedbackMsgs.length === 0) {
-      fb.className = 'feedback-box feedback-success';
-      fb.innerHTML = '<strong>Perfect!</strong> All force vectors have the correct direction AND proportional magnitudes!';
-      sendGroupDataAsync("Part 4 - FBD", `Case_${currentCase+1}`, "Correct Vectors & Length", "100");
-      if (currentCase === 2) {
-        completionStatus.part4 = true;
-        updateProgressBar();
-      }
-    } else {
-      fb.className = 'feedback-box feedback-error';
-      fb.innerHTML = `<strong>Review Needed:</strong><br>- ` + feedbackMsgs.join('<br>- ');
-      sendGroupDataAsync("Part 4 - FBD", `Case_${currentCase+1}`, "Incorrect Vectors", "0");
-    }
-  };
-
-  loadCase(0); // Init Draw
-  drawSim(); // Init Sim
 </script>
 </body>
 </html>
