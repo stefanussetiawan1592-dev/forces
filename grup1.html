@@ -10,9 +10,30 @@
     .container { max-width: 1100px; margin: 20px auto; padding: 0 20px; }
     
     /* NAVIGATION */
-    .nav-tabs { display: flex; gap: 10px; background: #e0e0e0; padding: 10px; border-radius: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+    .nav-tabs { display: flex; gap: 10px; background: #e0e0e0; padding: 10px; border-radius: 10px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
     .tab-btn { flex: 1; padding: 12px 15px; border: none; background: none; font-weight: bold; color: #555; cursor: pointer; border-radius: 6px; transition: all 0.3s ease; }
     .tab-btn.active { background: var(--primary-color); color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    
+    /* HELP / INSTRUCTION BUTTON */
+    .help-btn { padding: 10px 16px; border: 2px solid var(--primary-color); background: #ffffff; color: var(--primary-color); font-weight: bold; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+    .help-btn:hover { background: var(--primary-color); color: #ffffff; }
+    .help-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--primary-color); color: #fff; font-size: 0.85em; font-weight: bold; }
+    .help-btn:hover .help-icon { background: #ffffff; color: var(--primary-color); }
+
+    /* INSTRUCTION MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #ffffff; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); position: relative; animation: modalFadeIn 0.2s ease; }
+    @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eef7fc; padding-bottom: 12px; margin-bottom: 16px; }
+    .modal-header h2 { margin: 0; font-size: 1.35em; color: var(--primary-color); }
+    .modal-close { background: none; border: none; font-size: 1.6em; line-height: 1; color: #777; cursor: pointer; padding: 0 6px; }
+    .modal-close:hover { color: #dc3545; }
+    .instruction-step { background: #f8f9fa; border-left: 4px solid var(--primary-color); padding: 12px 15px; border-radius: 6px; margin-bottom: 12px; }
+    .instruction-step h4 { margin: 0 0 4px 0; color: var(--primary-color); font-size: 1em; }
+    .instruction-step p { margin: 0; font-size: 0.92em; color: #444; }
+    .instruction-tip { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 10px 14px; border-radius: 6px; font-size: 0.9em; margin-top: 14px; }
+
     .section-content { display: none; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .section-content.active { display: block; }
     h2 { color: var(--primary-color); margin-top: 0; }
@@ -65,6 +86,45 @@
   </div>
 </div>
 
+<!-- INSTRUCTION MODAL -->
+<div class="modal-overlay" id="instructionModal" onclick="if(event.target === this) toggleInstructions(false)">
+  <div class="modal-box" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">&#9432; Module Instructions &amp; Guide</h2>
+      <button class="modal-close" onclick="toggleInstructions(false)" aria-label="Close">&times;</button>
+    </div>
+    
+    <p style="margin-top:0;">Complete all <strong>4 sections</strong> in order to reach <strong>100% progress</strong> and unlock the final reflection page:</p>
+    
+    <div class="instruction-step">
+      <h4>1. Video Quiz</h4>
+      <p>Watch the embedded video on the left while answering the 5 questions on the right. Once every question is answered, click <strong>Submit All Answers</strong> to save your progress.</p>
+    </div>
+    
+    <div class="instruction-step">
+      <h4>2. Concept Check</h4>
+      <p>Click each flashcard to flip and review the 6 fundamental forces. Then complete both real-world story scenarios by selecting all acting forces and clicking <strong>Submit Concept Check</strong>.</p>
+    </div>
+    
+    <div class="instruction-step">
+      <h4>3. Simulation Lab</h4>
+      <p>Use the sliders to adjust angle (&theta;), mass (m), friction (&mu;), and applied force (F<sub>ext</sub>), then click <strong>START ANIMATION</strong> to observe the motion. Answer all 4 analytical questions and click <strong>Submit Lab Answers</strong>.</p>
+    </div>
+    
+    <div class="instruction-step">
+      <h4>4. FBD Challenge (How to Draw Vectors)</h4>
+      <p>Click and drag outward from the <strong>red center dot</strong> on the object to draw force arrows. Make sure both the <strong>direction</strong> and <strong>arrow length</strong> match the physics equilibrium (e.g., Normal = Weight on a flat surface), then click <strong>Verify Vectors</strong> for all 3 cases.</p>
+    </div>
+
+    <div class="instruction-tip">
+      <strong>Tip:</strong> You can reopen this guide anytime by clicking the <strong>? Instructions</strong> button in the navigation bar.
+    </div>
+
+    <div style="text-align: right; margin-top: 16px;">
+      <button class="btn" style="background: var(--primary-color);" onclick="toggleInstructions(false)">Got It, Let's Start!</button>
+    </div>
+  </div>
+</div>
 
 <div class="container">
   <div class="nav-tabs">
@@ -72,9 +132,12 @@
     <button class="tab-btn" onclick="switchTab(1)">2. Concept Check</button>
     <button class="tab-btn" onclick="switchTab(2)">3. Simulation Lab</button>
     <button class="tab-btn" onclick="switchTab(3)">4. FBD Challenge</button>
+    <button class="help-btn" onclick="toggleInstructions(true)" title="Open Module Instructions">
+      <span class="help-icon">?</span> Instructions
+    </button>
   </div>
 
-  <!-- SECTION 1: VIDEO QUIZ -->
+<!-- SECTION 1: VIDEO QUIZ -->
   <div class="section-content active" id="sec-0">
     <h2>Section 1: Guided Video Analysis</h2>
     <p>Watch the video and answer the questions on the right. You can answer them as you watch!</p>
@@ -218,52 +281,59 @@
 </div>
 
 <script>
-    // ===================================================
-// ===================================================
-// PROGRESS BAR LOGIC BASED ON SECTION COMPLETION
-// ===================================================
-function updateProgressBar() {
-  let completedSections = 0;
-  const totalSections = 4;
-
-  // Cek bagian mana saja yang sudah diselesaikan berdasarkan status global completionStatus
-  if (completionStatus.part1) completedSections++;
-  if (completionStatus.part2) completedSections++;
-  if (completionStatus.part3) completedSections++;
-  if (completionStatus.part4) completedSections++;
-
-  // Hitung persentase
-  const percentage = Math.round((completedSections / totalSections) * 100);
-
-  // Update elemen UI
-  const progressBar = document.getElementById('progressBar');
-  const progressText = document.getElementById('progressText');
-
-  if (progressBar && progressText) {
-    progressBar.style.width = percentage + '%';
-    progressText.innerText = percentage + '% Completed';
+  // ===================================================
+  // INSTRUCTION MODAL LOGIC
+  // ===================================================
+  function toggleInstructions(show) {
+    const modal = document.getElementById('instructionModal');
+    if (show) {
+      modal.classList.add('open');
+    } else {
+      modal.classList.remove('open');
+      sessionStorage.setItem('module1InstructionsSeen', 'true');
+    }
   }
-}
 
-// Integrasikan pembaruan progress bar setiap kali siswa menyelesaikan satu section:
-// 1. Pada event handler submit Video Quiz (Part 1):
-//    Tambahkan panggilan: updateProgressBar(); setelah completionStatus.part1 = true;
+  // Tutup modal jika menekan tombol Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleInstructions(false);
+  });
 
-// 2. Pada fungsi submitStoryQuiz() (Part 2):
-//    Tambahkan panggilan: updateProgressBar(); setelah completionStatus.part2 = true;
+  // Tampilkan otomatis sekali saat sesi pertama kali dibuka
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!sessionStorage.getItem('module1InstructionsSeen')) {
+      toggleInstructions(true);
+    }
+  });
 
-// 3. Pada fungsi evaluateSimQuiz() (Part 3):
-//    Tambahkan panggilan: updateProgressBar(); setelah completionStatus.part3 = true;
+  // ===================================================
+  // PROGRESS BAR LOGIC BASED ON SECTION COMPLETION
+  // ===================================================
+  function updateProgressBar() {
+    let completedSections = 0;
+    const totalSections = 4;
 
-// 4. Pada evaluasi/verifikasi FBD (Part 4):
-//    Set completionStatus.part4 = true; lalu panggil updateProgressBar();
-  // Cek apakah siswa sudah menyelesaikan diagnostic test
+    if (completionStatus.part1) completedSections++;
+    if (completionStatus.part2) completedSections++;
+    if (completionStatus.part3) completedSections++;
+    if (completionStatus.part4) completedSections++;
+
+    const percentage = Math.round((completedSections / totalSections) * 100);
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    if (progressBar && progressText) {
+      progressBar.style.width = percentage + '%';
+      progressText.innerText = percentage + '% Completed';
+    }
+  }
+
   const isCompleted = localStorage.getItem('diagnosticCompleted');
-
   if (!isCompleted) {
     alert("Start with diagnostic test! Ask your teacher for more information");
-    window.location.href = "index.html"; // Arahkan kembali ke halaman diagnostik
+    window.location.href = "index.html";
   }
+
   // ==========================================
   // GLOBALS & UTILITIES
   // ==========================================
@@ -407,9 +477,7 @@ function updateProgressBar() {
     let s1 = Array.from(document.querySelectorAll('#story1-options input:checked')).map(cb => cb.value);
     let s2 = Array.from(document.querySelectorAll('#story2-options input:checked')).map(cb => cb.value);
     
-    // Logic for Balloon: Upthrust, Gravitational, Drag
     let s1Correct = s1.includes('Upthrust') && s1.includes('Gravitational') && s1.includes('Drag') && s1.length === 3;
-    // Logic for Crate on ramp: Tension, Gravitational, Normal, Frictional
     let s2Correct = s2.includes('Tension') && s2.includes('Normal') && s2.includes('Gravitational') && s2.includes('Frictional') && s2.length === 4;
 
     sendGroupData("Part 2 - Story", "Story_Balloon", s1.join(", "), s1Correct ? "Correct" : "Incorrect");
@@ -661,7 +729,10 @@ function updateProgressBar() {
       fb.className = 'feedback-box feedback-success';
       fb.innerHTML = '<strong>Perfect!</strong> All force vectors have the correct direction AND proportional magnitudes!';
       sendGroupDataAsync("Part 4 - FBD", `Case_${currentCase+1}`, "Correct Vectors & Length", "100");
-      if (currentCase === 2) completionStatus.part4 = true; updateProgressBar();
+      if (currentCase === 2) {
+        completionStatus.part4 = true;
+        updateProgressBar();
+      }
     } else {
       fb.className = 'feedback-box feedback-error';
       fb.innerHTML = `<strong>Review Needed:</strong><br>- ` + feedbackMsgs.join('<br>- ');
